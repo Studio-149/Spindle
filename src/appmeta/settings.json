@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "sound": {
+      "type": "boolean",
+      "label": "Music box sound",
+      "description": "Play a plucked tine for each punched note.",
+      "default": true
+    }
+  }
+}

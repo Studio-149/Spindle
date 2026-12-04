@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Restore the pinned emulator and dependencies
+        run: npm run emulator:setup
+      - name: Check the types and instrument behavior
+        run: |
+          npm run typecheck
+          npm test
+      - name: Build and play the package on stock firmware
+        run: |
+          npm run build
+          npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
+      - name: Keep the installable app
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: spindle-app
+          path: dist/dev.studio149.spindle.tgz
+          if-no-files-found: error
+      - name: Keep the native verification report and screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: spindle-native-smoke
+          path: .busy-artifacts/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
