@@ -12,7 +12,11 @@ In **Apps → Spindle**, highlight the on-screen **Start** and press the wheel. 
 | Start an untouched roll with the physical Start button. | A READY cue appears on the front for 750 ms. Press Start again to cancel, or turn the wheel to play immediately. |
 | Hand the Bar to someone who has not seen it. | Can they find a different song and tell when it is loaded? |
 
-Record the Bar firmware, volume, first-note response, fast-turn response and anything hard to discover. Physical wheel feel and small-speaker sound are open playtest items.
+## Recorded hardware observations
+
+On firmware 1.5.1, the [six-roll baseline](bar-validation.json) records front-picker wrap, cancellation of READY, manual takeover, and all six rolls reaching their curtain calls. On the later [themed build](theme-validation.json), polling the paired Bar confirmed all six front picker cards and captured the Jingle Bells curtain call after 26.449 seconds. The package SHA-256 in that report matches the [25-check emulator report](native-validation.json).
+
+These device timings come from display polling. For a hands-on listening pass, record the firmware and volume, how the first note feels after silence, whether sound trails a fast turn, and whether someone can choose a song from the front at desk distance.
 
 ## Repeat the emulator run
 

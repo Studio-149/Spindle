@@ -2,7 +2,7 @@
 
 Start with [current BUSY Bar agent guidance](https://go.busy.app/agents). Use Node 24 and the checked-in npm lockfile. The pinned headless runner exercises the same package that can be installed on a Bar. Build and smoke commands are in the [README](README.md).
 
-Keep the package, npm lockfile and BUSY Bar manifest at **1.0.0 until the initial catalog submission**. Pin each tested draft to a full commit SHA rather than bumping this version for development changes.
+Spindle **1.0.0** was submitted in [catalog PR #353](https://github.com/busy-app/busy-apps-catalog/pull/353). Documentation edits can land on `main` while the catalog continues to point to the submitted source. For an intentional change to the candidate, build and smoke-test the proposed source, verify the gallery at that full commit SHA, then update the catalog manifest and the [submission packet](docs/SUBMISSION.md) together.
 
 The musical contract is one wheel detent per column. While the paper records every detent, the speaker has one voice. A rest clears a pending pluck and lets the current sound decay. Preserve manual takeover, reverse at the first column, replay after the last, and earned stamps across relaunch. The retired editor’s tune data is removed without resetting stamps. Fresh autoplay has a 750 ms READY cue; manual playback and a mid-roll resume do not wait. Run the transport and audio tests when changing these interactions.
 
