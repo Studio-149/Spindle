@@ -1,6 +1,6 @@
 # Add Spindle (dev.studio149.spindle) 1.0.0
 
-Spindle turns the BUSY Bar into a hand-cranked music box. Scroll to play any of six familiar melodies, reverse to retrace a phrase, or let it play automatically. The front says READY before the first automatic note. Finish a strip for a clockwork bird bow and a stamp. It works offline and has an optional mute setting.
+Spindle turns the BUSY Bar into a hand-cranked music box. Scroll to play any of six familiar melodies, reverse to retrace a phrase, or let it play automatically. The front says READY before the first automatic note. Each roll has its own scenery, from the lullaby’s moon to the snowy fir for Jingle Bells. Finish a strip for a clockwork bird bow and a stamp. It works offline and has an optional mute setting.
 
 [Exact source](https://github.com/Studio-149/Spindle/commit/3201ea35f8cb947e6050bf31c985c0ec99e0a851) · [Playtest](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/PLAYTEST.md) · [Original emulator demo with sound](https://raw.githubusercontent.com/Studio-149/Spindle/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/performance.mp4) · [Native timing report](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/native-validation.json) · [Music credits](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/CREDITS.md)
 

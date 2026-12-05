@@ -80,7 +80,9 @@ function stampLevels(frame) {
 const emptyStamps = '6,6,6,6,6,6';
 const earnedStamps = '15,15,15,15,15,15';
 const title = frame => rearRegion(frame, 24, 21, 96, 18);
-const bravo = frame => rearRegion(frame, 72, 24, 60, 29);
+const bravo = frame => rearRegion(frame, 72, 24, 42, 29);
+const frontEmblem = (frame, x, y, w, h) => Buffer.concat(Array.from({ length: h }, (_, i) =>
+  frame.subarray(((i + y) * 72 + x) * 3, ((i + y) * 72 + x + w) * 3)));
 async function capture(stage) {
   const frames = {};
   for (const side of ['front', 'back']) {
@@ -290,9 +292,19 @@ try {
   // Play all six rolls at their real tempo, not accelerated wall time. Compare
   // every audible note and interval, including repeated pitches and rest gaps.
   const timings = report.autoplayTimings = [];
+  const themes = { picker: new Set(), front: new Set(), back: new Set(), bow: new Set(), rearBow: new Set() };
+  let previousCard = picker.front;
   for (const [index, roll] of ROLLS.entries()) {
     await repeat('ok', 1);
-    if (index) await repeat('up', 1);
+    await until('the current roll card in the library', async () => (await frame('front')).equals(previousCard));
+    if (index) {
+      await repeat('up', 1);
+      await until('the next roll card on the front', async () => !(await frame('front')).equals(previousCard));
+    }
+    const themedPicker = await capture('theme-picker-' + index);
+    previousCard = themedPicker.front;
+    const motif = frontEmblem(themedPicker.front, 2, 2, 11, 11);
+    themes.picker.add(hash(motif));
     if (index === ROLLS.length - 1) await capture('expanded-picker');
     await repeat('ok', 1);
     const before = await frame('front');
@@ -301,7 +313,10 @@ try {
     await until('Ready cue on the front', async () => !(await frame('front')).equals(before), 550);
     if (index === 0) await capture('ready');
     await until('the first pluck after Ready', async () => (await plucks()).some(e => e.time >= start), 2000);
-    if (index > 2) await capture(['greensleeves','frere-jacques','jingle-bells'][index-3]);
+    await until('the same motif in the running roll', async () => frontEmblem(await frame('front'), 59, 2, 11, 11).equals(motif));
+    const themedPlay = await capture('theme-play-' + index);
+    themes.front.add(hash(frontEmblem(themedPlay.front, 59, 2, 11, 11)));
+    themes.back.add(hash(rearRegion(themedPlay.back, 6, 27, 14, 14)));
     const expected = roll.notes.flatMap((pitch, column) => pitch === null ? [] : [{ pitch, column }]);
     // The old first-roll stamp is already set from manual cranking. Use the
     // complete pitch sequence plus the final held columns, not that stamp, as
@@ -316,6 +331,9 @@ try {
     await until('the curtain call after ' + roll.name,
       async () => !bravo(await frame('back')).equals(bravo(playing.back)) &&
                   bravo(await frame('back')).equals(bravo(finale.back)), 3500);
+    const themedBow = await capture('theme-bow-' + index);
+    themes.bow.add(hash(frontEmblem(themedBow.front, 62, 2, 10, 11)));
+    themes.rearBow.add(hash(rearRegion(themedBow.back, 114, 25, 12, 11)));
     const actual = (await plucks()).filter(e => e.time >= start);
     assert.deepEqual(actual.map(e => e.pitch), expected.map(e => e.pitch), roll.name);
     const lead = actual[0].time - start;
@@ -333,6 +351,8 @@ try {
       p95 < 100 && max < 200, roll.name + ' playback timing error: ' + JSON.stringify(timings.at(-1)));
   }
   checks.push('All six extended rolls play every note at tempo, with a visible lead-in and a clean finish');
+  checked('Each roll has a distinct motif in the picker, on both displays in playback, and at its curtain call',
+    Object.values(themes).every(views => views.size === ROLLS.length));
 
   // Cancelling while Ready must not produce a late first note.
   await repeat('ok', 2);
@@ -378,7 +398,7 @@ try {
 
   if (process.env.SPINDLE_CAPTURE === '1') {
     const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'ready-front',
-      'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front', 'front-7': 'expanded-picker-front',
+      'front-4': 'theme-play-3-front', 'front-5': 'theme-play-4-front', 'front-6': 'theme-play-5-front', 'front-7': 'expanded-picker-front',
       'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'collection-back', 'back-4': 'bow-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [dest, src] of Object.entries(captures)) {

@@ -10,7 +10,8 @@ description: |
   Your hand sets the pace. Turn backwards to retrace a phrase, or press Start to let the roll play itself.
 
   Play Für Elise, Ode to Joy, Brahms’s Lullaby, Greensleeves, Frère Jacques and Jingle Bells. Finish a built-in strip
-  to collect its stamp and see the clockwork bird bow. A short READY cue gives you time to catch
+  to collect its stamp and see the clockwork bird bow. Each roll has its own theme, from moonlit
+  blues for the lullaby to a snow-covered fir for Jingle Bells. A short READY cue gives you time to catch
   the first note in automatic playback. Spindle saves the stamps on the Bar.
 
   Spindle works offline. You can turn the sound off in the app’s settings.
@@ -21,7 +22,8 @@ controls:
   back: Return from the picker without switching. On the playing screen, exit Spindle.
 changelog: |
   First catalog release. Crank six extended rolls, collect their stamps, and see the clockwork bird bow.
-  Reverse with the wheel or start automatic playback with a short lead-in.
+  Each roll has a distinct theme from the picker through the bow. Reverse with the wheel or start
+  automatic playback with a short lead-in.
 screenshots:
   - screenshots/front-1.png
   - screenshots/front-2.png

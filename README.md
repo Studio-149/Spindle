@@ -4,7 +4,7 @@ A hand-cranked music box for BUSY Bar. Turn the wheel five clicks and you’ll h
 
 Play six familiar melodies, from Beethoven to traditional rounds. Finish a strip and a clockwork bird bows. Each strip leaves its own stamp on the lid.
 
-![Both native displays after five turns of Für Elise in the original playtest.](docs/playing.png)
+![The six native front-display themes from picker through playback and bow.](docs/themes.png)
 
 [Watch nine seconds of native playback with sound](https://raw.githubusercontent.com/Studio-149/Spindle/main/docs/performance.mp4). The wheel plays nine columns forward, rewinds three and plays them again. Both displays and the plucks were captured from the official emulator in the original playtest.
 
@@ -25,14 +25,16 @@ After the last column, turn forward once to replay, or press Start for a fresh l
 
 ## The rolls
 
-| Paper strip | Approx. automatic performance | Listen for |
-| --- | ---: | --- |
-| *Für Elise* · Beethoven | 23 sec | The familiar E and D♯ figure, a brighter answer, then the return. |
-| *Ode to Joy* · Beethoven | 29 sec | The full theme, its middle phrase and a return to the tune. |
-| *Brahms’s Lullaby* · Brahms | 24 sec | The lullaby’s longer closing strain and held notes. |
-| *Greensleeves* · traditional | 20 sec | The minor opening and the high refrain. |
-| *Frère Jacques* · traditional | 29 sec | A second pass an octave down, like answering bells. |
-| *Jingle Bells* · James Pierpont | 26 sec | Both turns of the chorus, with a final resolution. |
+| Paper strip | Theme | Approx. automatic performance |
+| --- | --- | ---: |
+| *Für Elise* · Beethoven | Rosewood: rose engraving and pink paper | 23 sec |
+| *Ode to Joy* · Beethoven | Sunrise: amber paper and a rising sun | 29 sec |
+| *Brahms’s Lullaby* · Brahms | Moonlit: indigo cabinet, crescent and stars | 24 sec |
+| *Greensleeves* · traditional | Ivy Hall: green paper and ivy leaves | 20 sec |
+| *Frère Jacques* · traditional | Bell Tower: cool blue and twin bells | 29 sec |
+| *Jingle Bells* · James Pierpont | Fir and Snow: snowy evergreen and red trim | 26 sec |
+
+Each theme carries from the front-facing picker to the paper roll, READY cue and the bird’s bow. The rear display reproduces the motifs as engravings. The artwork is bundled, so it doesn’t change the note timing or redraw cadence.
 
 Studio 149 arranged the excerpts, drew the mechanism and synthesized the individual metal tines. The app plays offline. [Music and asset credits](docs/CREDITS.md)
 

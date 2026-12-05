@@ -22,6 +22,7 @@
     "A steady five-click crank plays every pitched column in order",
     "Reversal plays the previous column with no extra forward note",
     "All six extended rolls play every note at tempo, with a visible lead-in and a clean finish",
+    "Each roll has a distinct motif in the picker, on both displays in playback, and at its curtain call",
     "Cancelling the lead-in prevents the first pluck",
     "All six rolls earn one independent stamp",
     "The front picker wraps directly across the six songs",
@@ -32,8 +33,8 @@
   ],
   "passed": true,
   "archive": {
-    "bytes": 1278341,
-    "sha256": "40f4e982aedcf18bf5ca986b5721d33a181d4d0b1fe54617283f85eb5e10c5bd"
+    "bytes": 1303085,
+    "sha256": "e04b90bd92bbad4dd6f2f782ab334b35b98e4c004c090dc3732176531e62fcd2"
   },
   "firstPluck": {
     "bytes": 74970,
@@ -45,55 +46,55 @@
       "name": "Für Elise",
       "columns": 92,
       "notes": 71,
-      "leadMs": 807,
-      "firstToLastMs": 21562,
-      "p95IntervalErrorMs": 8,
-      "maxIntervalErrorMs": 9
+      "leadMs": 754,
+      "firstToLastMs": 21565,
+      "p95IntervalErrorMs": 6,
+      "maxIntervalErrorMs": 7
     },
     {
       "name": "Ode to Joy",
       "columns": 128,
       "notes": 62,
-      "leadMs": 770,
-      "firstToLastMs": 27778,
-      "p95IntervalErrorMs": 7,
-      "maxIntervalErrorMs": 8
+      "leadMs": 756,
+      "firstToLastMs": 27773,
+      "p95IntervalErrorMs": 4,
+      "maxIntervalErrorMs": 6
     },
     {
       "name": "Brahms’s Lullaby",
       "columns": 101,
       "notes": 54,
-      "leadMs": 792,
-      "firstToLastMs": 22499,
-      "p95IntervalErrorMs": 5,
+      "leadMs": 766,
+      "firstToLastMs": 22505,
+      "p95IntervalErrorMs": 6,
       "maxIntervalErrorMs": 6
     },
     {
       "name": "Greensleeves",
       "columns": 89,
       "notes": 51,
-      "leadMs": 769,
-      "firstToLastMs": 19265,
-      "p95IntervalErrorMs": 2,
-      "maxIntervalErrorMs": 2
+      "leadMs": 772,
+      "firstToLastMs": 19264,
+      "p95IntervalErrorMs": 3,
+      "maxIntervalErrorMs": 4
     },
     {
       "name": "Frère Jacques",
       "columns": 128,
       "notes": 64,
-      "leadMs": 806,
-      "firstToLastMs": 27773,
-      "p95IntervalErrorMs": 2,
-      "maxIntervalErrorMs": 3
+      "leadMs": 759,
+      "firstToLastMs": 27778,
+      "p95IntervalErrorMs": 5,
+      "maxIntervalErrorMs": 5
     },
     {
       "name": "Jingle Bells",
       "columns": 114,
       "notes": 51,
-      "leadMs": 793,
-      "firstToLastMs": 24640,
-      "p95IntervalErrorMs": 2,
-      "maxIntervalErrorMs": 3
+      "leadMs": 776,
+      "firstToLastMs": 24637,
+      "p95IntervalErrorMs": 7,
+      "maxIntervalErrorMs": 17
     }
   ]
 }

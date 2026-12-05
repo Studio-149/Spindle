@@ -9,7 +9,7 @@ type Panel = 'front' | 'back';
 // Packaged PNGs carry the engraving. Only the moving punches and progress
 // need pixel data from the interpreter during a performance.
 const CLEAR = '! XPM2\n1 1 1 1\n. c none\n.';
-const PAPER_EDGE = ['#a4774d', '#988054', '#777c6a', '#799264', '#687da0', '#98676b'];
+const PAPER_EDGE = ['#99516d', '#9d743e', '#606f9d', '#618459', '#5d8195', '#ae4c43'];
 const PUNCH = [
   '. c none', 'i c #372821', 's c #467f79', 't c #c7ffea',
 ];
@@ -45,9 +45,9 @@ function xpm(rows: string[], colors: string[]): string {
 
 function punches(notes: readonly Note[], cursor: number, strip: number, struck: boolean): string {
   // Local coordinates (0, 0) start at panel pixel (4, 2).
-  const rows = sheet(64, 11);
+  const rows = sheet(52, 11);
   const { low, high } = PITCH_RANGES[strip];
-  for (let i = Math.max(0, cursor - 3); i < notes.length && i <= cursor + 6; i++) {
+  for (let i = Math.max(0, cursor - 3); i < notes.length && i <= cursor + 4; i++) {
     const note = notes[i];
     if (note === null) continue;
     const x = 25 + (i - cursor) * 6;
@@ -117,11 +117,11 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
   const front: Elements = [
     image('spool', (browsing ? 'roll-card-' : 'spool-') + strip, 'front', 0, 0, 0),
     bitmap('punches', browsing ? CLEAR : punches(notes, cursor, strip, struck), 'front', 4, 2, 1),
-    image('bird', finale ? 'bird-' + pose : playing && s.auto && s.step < 0 ? 'ready' : 'clear', 'front', 47, 0, 2),
+    image('bird', finale ? 'bird-' + strip + '-' + pose : playing && s.auto && s.step < 0 ? 'ready-' + strip : 'clear', 'front', 47, 0, 2),
   ];
 
   let lid = 'lid-' + strip;
-  if (finale) lid = 'finale-' + pose;
+  if (finale) lid = 'finale-' + strip + '-' + pose;
   else if (s.mode === 'picker') lid = 'picker-' + s.picker;
 
   const n = s.step + 1;
