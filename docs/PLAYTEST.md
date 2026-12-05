@@ -30,6 +30,8 @@ The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.
 
 ## 1.0.0 catalog candidate with six rolls
 
+Pressing the wheel from playback now shows a titled roll card on the front and the full Roll Library on the rear. Check that turning changes the title before choosing it.
+
 Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a save from the three-roll preview restores the existing three stamps in place without touching the personal tune. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
 
 The six-roll catalog candidate uses the same transport, sound queue, and save key as the prior playtest build. The catalog screenshots were captured in the official emulator. No physical-sound claim is made.

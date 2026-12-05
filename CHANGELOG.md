@@ -3,7 +3,7 @@
 ## 1.0.0 (first catalog submission)
 
 - Add Greensleeves, Frère Jacques and Jingle Bells, bringing the library to six built-in rolls plus Your Strip.
-- Scroll through the expanded four-row picker. Each built-in roll has its own paper color and stamp.
+- Scroll through the expanded four-row picker, with the selected title mirrored on the front. Each built-in roll has its own paper color and stamp.
 - Preserve all three original stamps, the personal tune and the sound setting on upgrade.
 - Turn the wheel to crank a paper roll, or use automatic playback.
 - Turn backwards to retrace a phrase. Finish a classical roll to collect its stamp and see the clockwork bird bow.

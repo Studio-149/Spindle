@@ -11,7 +11,7 @@ Play one of six familiar melodies, or punch an eight-column tune and hand the Ba
 ## Play
 
 1. On the Bar, open **Apps → Spindle**. If the screen offers **Start** and **Setup**, turn the wheel to highlight **Start**, then press the wheel. Setup only changes settings.
-2. Once the paper roll appears, press the wheel to open **Roll Library**. Turn to highlight a song, and press the wheel to load it.
+2. Once the paper roll appears, press the wheel to open **Roll Library**. Turn to highlight a song, and press the wheel to load it. The front display shows the title while you browse.
 3. Turn the wheel to play by hand, or use the physical **Start/Pause** button for autoplay.
 
 | Control | Listening | Punching your strip |

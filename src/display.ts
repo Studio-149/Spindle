@@ -147,9 +147,10 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
   const age = s.finaleAt < 0 ? -1 : now - s.finaleAt;
   const finale = playing && age >= 0 && age < FINALE_MS;
   const pose = age < 250 ? 0 : age >= 700 && age < 1400 ? 2 : 1;
+  const browsing = s.mode === 'picker';
   const front: Elements = [
-    image('spool', 'spool-' + strip, 'front', 0, 0, 0),
-    bitmap('punches', punches(notes, cursor, strip, struck), 'front', 4, 2, 1),
+    image('spool', (browsing ? 'roll-card-' : 'spool-') + strip, 'front', 0, 0, 0),
+    bitmap('punches', browsing ? CLEAR : punches(notes, cursor, strip, struck), 'front', 4, 2, 1),
     image('bird', finale ? 'bird-' + pose : 'clear', 'front', 47, 0, 2),
   ];
 

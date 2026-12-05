@@ -233,6 +233,12 @@ try {
   await repeat('ok', 1);
   const picker = await capture('picker');
   checked('The strip picker has its own rear panel', !rearArt(picker.back).equals(rearArt(playing.back)));
+  checked('Opening Roll Library replaces the paper with a title card on the front', !picker.front.equals(playing.front));
+  await repeat('up', 1);
+  const nextCard = await frame('front');
+  await repeat('down', 1);
+  checked('Turning in Roll Library changes the front title card and reverses cleanly',
+    !nextCard.equals(picker.front) && (await frame('front')).equals(picker.front));
   await repeat('ok', 1);
   await repeat('up', 45);
   await waitForStamp(0);
@@ -361,7 +367,7 @@ try {
 
   if (process.env.SPINDLE_CAPTURE === '1') {
     const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'editor-front',
-      'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front',
+      'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front', 'front-7': 'expanded-picker-front',
       'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'editor-back', 'back-4': 'bow-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [dest, src] of Object.entries(captures)) {

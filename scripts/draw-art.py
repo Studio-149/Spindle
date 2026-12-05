@@ -51,7 +51,8 @@ def gray(level):
     return (level * 17,) * 3
 
 
-def label(im, title, x, y, level, scale=1, center=False):
+def label(im, title, x, y, level, scale=1, center=False, color=None):
+    ink = gray(level) if color is None else color
     bits = [FONT[ch.replace("Ü", "U")] for ch in title]
     if center:
         x -= (sum(len(g) // 5 + 1 for g in bits) * scale - scale) // 2
@@ -59,10 +60,10 @@ def label(im, title, x, y, level, scale=1, center=False):
         w = len(glyph) // 5
         for i, bit in enumerate(glyph):
             if bit == "1":
-                rect(im, x + (i % w) * scale, y + (i // w) * scale, scale, scale, gray(level))
+                rect(im, x + (i % w) * scale, y + (i // w) * scale, scale, scale, ink)
         if ch == "Ü":
-            rect(im, x, y - 2 * scale, scale, scale, gray(level))
-            rect(im, x + (w - 1) * scale, y - 2 * scale, scale, scale, gray(level))
+            rect(im, x, y - 2 * scale, scale, scale, ink)
+            rect(im, x + (w - 1) * scale, y - 2 * scale, scale, scale, ink)
         x += (w + 1) * scale
 
 
@@ -120,6 +121,18 @@ def front_parts():
             diamond(im,21,3,COLORS["t"])
         png(im, f"bird-{pose}")
     png(Image.new("RGBA",(1,1),(0,0,0,0)), "clear")
+
+
+def front_picker():
+    for index, title in enumerate(TITLES):
+        _, edge, light = PAPERS[index]
+        im = Image.new("RGB", (72, 16), COLORS["k"])
+        rect(im, 2, 1, 68, 1, edge)
+        rect(im, 2, 14, 68, 1, edge)
+        label(im, f"ROLL {index + 1:02}/{len(TITLES):02}", 36, 3, 10, center=True, color=edge)
+        # Keep the five-pixel label below the title and inside the 72 px panel.
+        label(im, title.replace("Ü", "U"), 36, 9, 15, center=True, color=light)
+        png(im, f"roll-card-{index}")
 
 
 def plate(left, right):
@@ -235,5 +248,6 @@ def icons():
 
 if __name__ == "__main__":
     front_parts()
+    front_picker()
     lids()
     icons()
