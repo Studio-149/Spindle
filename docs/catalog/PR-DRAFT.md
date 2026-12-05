@@ -2,9 +2,9 @@
 
 Spindle turns the BUSY Bar into a hand-cranked music box. Scroll to play any of six familiar melodies, reverse to retrace a phrase, or let it play automatically. Finish a strip for a clockwork bird bow, or punch and save an eight-column tune. It works offline and has an optional mute setting.
 
-[Exact source](https://github.com/Studio-149/Spindle/commit/fd70f972b70ef4cd9778435e1c48d071333a6b67) · [Playtest](https://github.com/Studio-149/Spindle/blob/fd70f972b70ef4cd9778435e1c48d071333a6b67/docs/PLAYTEST.md) · [Original emulator demo with sound](https://raw.githubusercontent.com/Studio-149/Spindle/fd70f972b70ef4cd9778435e1c48d071333a6b67/docs/performance.mp4) · [Music credits](https://github.com/Studio-149/Spindle/blob/fd70f972b70ef4cd9778435e1c48d071333a6b67/docs/CREDITS.md)
+[Exact source](https://github.com/Studio-149/Spindle/commit/9d5101bb667ea42c24f3bb3de68bd222497b46a2) · [Playtest](https://github.com/Studio-149/Spindle/blob/9d5101bb667ea42c24f3bb3de68bd222497b46a2/docs/PLAYTEST.md) · [Original emulator demo with sound](https://raw.githubusercontent.com/Studio-149/Spindle/9d5101bb667ea42c24f3bb3de68bd222497b46a2/docs/performance.mp4) · [Music credits](https://github.com/Studio-149/Spindle/blob/9d5101bb667ea42c24f3bb3de68bd222497b46a2/docs/CREDITS.md)
 
-For a write-access review, [the pinned source commit](https://github.com/Studio-149/Spindle/commit/fd70f972b70ef4cd9778435e1c48d071333a6b67) was pushed to Studio-149/Spindle main as btutal.
+The public Studio 149 source repository contains the buildable app, native display captures and the musical credits.
 
 # Author checklist
 

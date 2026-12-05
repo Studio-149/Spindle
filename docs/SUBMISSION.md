@@ -1,20 +1,17 @@
 # Spindle catalog submission packet
 
-**Ready for author review; not submitted.** Spindle 1.0.0 is a Music entry under `dev.studio149.spindle`. The draft pins [the exact public source](https://github.com/Studio-149/Spindle/commit/fd70f972b70ef4cd9778435e1c48d071333a6b67), not the moving head of main.
+**1.0.0 · Music · `dev.studio149.spindle`.** The [source revision for this packet](https://github.com/Studio-149/Spindle/commit/9d5101bb667ea42c24f3bb3de68bd222497b46a2) includes the front-screen controls and restores the prior song when the editor is cancelled. The [app review](https://github.com/Studio-149/Spindle/pull/1) contains the proposed changes for Studio 149.
 
-- [Catalog manifest](catalog/manifest.yml): the only file to copy into the catalog is `applications/dev.studio149.spindle/manifest.yml`.
-- [Pull request draft](catalog/PR-DRAFT.md): proposed text and AI disclosure. Every author declaration and the optional contest checkbox are unchecked.
-- [Native screenshots](../screenshots): seven front and five rear captures from the official emulator. The cover shows the paper roll in motion. The nine-second [demonstration](https://raw.githubusercontent.com/Studio-149/Spindle/fd70f972b70ef4cd9778435e1c48d071333a6b67/docs/performance.mp4) is a separate link, not a catalog screenshot or manifest field.
-- [Music and asset credits](CREDITS.md), [playtest notes](PLAYTEST.md), and [release notes](../CHANGELOG.md).
+Copy the [catalog manifest](catalog/manifest.yml) to `applications/dev.studio149.spindle/manifest.yml` when entering. The [PR draft](catalog/PR-DRAFT.md) contains the control descriptions, authorship disclosures, and author checklist. The public source carries the [nine front and five rear screenshots](../screenshots), [music credits](CREDITS.md) and [playtest guide](PLAYTEST.md).
 
 ## Verification
 
-| Check | Result |
+| Item | Result |
 | --- | --- |
-| Source build | [CI for the exact source pin](https://github.com/Studio-149/Spindle/actions/runs/47460029028). The local clean lockfile install, typecheck, 21 unit tests and dependency audit passed. |
-| Official emulator | Firmware 1.5.1 / API 27.16.0. All 28 native smoke checks passed on the direct build, including forward and reverse notes, two rests, manual takeover, fast and steady cranking, stamps, personal-strip persistence and mute. |
-| Local catalog preflight | The [upstream tools](https://github.com/busy-app/busy-apps-catalog/tree/d4fbe5740c12ad95ac48b26e15262415c1298002) cloned the exact public pin and ran the build with networking disabled. Package, license, manifest, media, catalog and single-file scope checks found no technical issues. The only required local finding, author attestation, was intentionally left unset. This was not a hosted catalog check. |
-| Catalog-style archive | 1,144,756 bytes, SHA-256 `98908b36e006bef3a77cd74a4690ad694722297ea09f7997afdbb535f7055b32`. All 62 payload files match the direct CLI build byte-for-byte. |
-| Physical validation | Observed the original roll library opening on the rear while the front still looked like the paper. The corrected candidate clearly shows the selected title on both displays in the emulator. |
+| Source and automated checks | The pinned revision passed typechecking, 27 unit tests and 29 native emulator checks. [GitHub Actions run for this revision](https://github.com/Studio-149/Spindle/actions/runs/47512739553) |
+| Front controls | On firmware 1.5.1, API 27.16.0, each of seven library choices matched its expected front-panel pixels. Confirming a built-in song showed its matching loaded title. The personal menu showed distinct Play and Edit cards. The editor showed the selected E and the preceding C, C and rest. Cancelling returned to the previous song and detent. [Native screens](front-controls.png) |
+| Catalog preflight | The [upstream tools](https://github.com/busy-app/busy-apps-catalog/tree/d4fbe5740c12ad95ac48b26e15262415c1298002) checked the pinned source, its no-network build, package, image format, MIT license, manifest, Music category and single-file catalog change. |
+| Catalog-format package | 1,150,343 bytes, SHA-256 `91a8ffb73093af2ee6f82ee6d76a3e78fcaa769d986a79aecf4a96ccc70a843e`. Its 73 payload files match the CLI package byte-for-byte. |
+| Physical Bar | Desk-distance readability of the new lettering and the first pluck after silence are open to a physical listening test. |
 
-Before an eventual submission, review the [terms for authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md) and, if entering, the [contest rules](https://busy.app/pages/terms-of-js-apps-contest). Nothing here accepts either set of terms. Physical listening and wheel feel are not covered by emulator tests.
+The prepared packet leaves the [author declarations](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md) and [contest opt-in](https://busy.app/pages/terms-of-js-apps-contest) for the entrant. The [original nine-second performance](https://raw.githubusercontent.com/Studio-149/Spindle/9d5101bb667ea42c24f3bb3de68bd222497b46a2/docs/performance.mp4) demonstrates the instrument playing. The front-screen walkthrough above illustrates the current menu.
