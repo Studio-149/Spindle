@@ -28,6 +28,10 @@ npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 
 The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The 20 focused tests cover the transport and single-voice audio queue. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
 
+## 1.0.0 release candidate
+
+The release carries forward the 0.1.1 crank, visuals, melodies and save format unchanged. The catalog screenshots were captured from the 1.0.0 build in the official emulator. No physical-sound claim is made.
+
 ## 0.1.1 crank response
 
 A short delay from the speaker no longer collapses an ordinary run of notes into its last note. Up to two recent plucks can wait, each for no more than 120 ms before being sent. A hard spin still advances every column; old plucks are skipped rather than playing after your hand stops. Reversing drops waiting notes from the old direction. This keeps the visual position even when the firmware itself batches several detents into one input. The personal strip, classical stamps and mute setting are unchanged.

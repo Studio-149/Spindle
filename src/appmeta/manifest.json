@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "dev.studio149.spindle",
   "name": "Spindle",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "api_version": "27.16.0",
   "description": "Turn the wheel to play a miniature mechanical music box.",
   "author": "Studio 149"
