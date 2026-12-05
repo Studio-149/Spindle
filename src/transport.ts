@@ -1,4 +1,4 @@
-import { LEGACY_PITCHES, ROLLS } from './music.ts';
+import { ROLLS } from './music.ts';
 import type { Note } from './music.ts';
 
 export type Input = 'cw' | 'ccw' | 'ok' | 'start' | 'back';
@@ -12,7 +12,7 @@ export interface State {
   strip: number;
   step: number;
   picker: number;
-  custom: Note[];
+  retiredStripInSave: boolean;
   stamps: boolean[];
   auto: boolean;
   due: number;
@@ -37,18 +37,16 @@ function effects(): Effects {
 export function createState(saved?: string | null): State {
   const s: State = {
     mode: 'play', strip: 0, step: -1, picker: 0,
-    custom: [null, null, null, null, null, null, null, null], stamps: Array<boolean>(ROLLS.length).fill(false),
+    retiredStripInSave: false, stamps: Array<boolean>(ROLLS.length).fill(false),
     auto: false, due: 0, finaleAt: -1, lastMove: -1, direction: 0,
   };
   if (!saved || saved.length > 384) return s;
   try {
     const data = JSON.parse(saved);
     if (!data || data.v !== 1) return s;
-    // Recover either field independently if the other was damaged.
-    if (Array.isArray(data.custom) && data.custom.length === s.custom.length &&
-        data.custom.every((n: unknown) => n === null || (typeof n === 'number' && LEGACY_PITCHES.indexOf(n) >= 0))) {
-      s.custom = data.custom;
-    }
+    // Rewrite older saves through localStorage after recovering the stamps.
+    // No retired tune data is loaded into the transport.
+    s.retiredStripInSave = Object.prototype.hasOwnProperty.call(data, 'custom');
     if (Array.isArray(data.stamps) && (data.stamps.length === 3 || data.stamps.length === s.stamps.length) &&
         data.stamps.every((b: unknown) => typeof b === 'boolean')) {
       // The first three slots keep their catalogue order from 1.0.0.
@@ -59,7 +57,7 @@ export function createState(saved?: string | null): State {
 }
 
 export function serialize(s: State): string {
-  return JSON.stringify({ v: 1, custom: s.custom, stamps: s.stamps });
+  return JSON.stringify({ v: 1, stamps: s.stamps });
 }
 
 function stop(s: State): void {
@@ -179,8 +177,8 @@ export function tick(s: State, now: number): Effects {
       const late = now - s.due;
       // Correct small scheduler delays without accumulating them each step.
       // After a real stall, keep all columns and rebase instead of rushing.
-      s.due = late > tempo / 2 ? now + tempo
-        : Math.max(s.due + tempo, now + Math.ceil(tempo * 0.75));
+      s.due = late > tempo * 0.75 ? now + tempo
+        : Math.max(s.due + tempo, now + Math.ceil(tempo * 0.55));
     }
   } else if (s.finaleAt >= 0 && now - s.finaleAt >= FINALE_MS) {
     s.finaleAt = -1;

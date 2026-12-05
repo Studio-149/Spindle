@@ -6,6 +6,7 @@
   "emulator": "dc97750700d5a8921d7b34a598b786bbd9381139",
   "checks": [
     "Stock firmware exposes the pinned API",
+    "The old custom roll is removed while all stamps and other saved keys are unchanged",
     "Both displays render on launch",
     "Launch and reverse at the beginning are silent",
     "Five hand turns send E5, D♯5, E5, D♯5, E5 to native audio",
@@ -31,8 +32,8 @@
   ],
   "passed": true,
   "archive": {
-    "bytes": 1278326,
-    "sha256": "025cb4665cf9884f769fb0c9e103da82df2eb49cb239e0c4b9a4e565a793e0b8"
+    "bytes": 1278350,
+    "sha256": "c4f5c06f261e5f42b9195171ef2f455f8dfbe1136359e08591bc6e7ed2b589ce"
   },
   "firstPluck": {
     "bytes": 74970,
@@ -44,55 +45,55 @@
       "name": "Für Elise",
       "columns": 92,
       "notes": 71,
-      "leadMs": 759,
-      "firstToLastMs": 15842,
-      "p95IntervalErrorMs": 5,
-      "maxIntervalErrorMs": 6
+      "leadMs": 761,
+      "firstToLastMs": 15837,
+      "p95IntervalErrorMs": 53,
+      "maxIntervalErrorMs": 53
     },
     {
       "name": "Ode to Joy",
       "columns": 128,
       "notes": 62,
-      "leadMs": 760,
+      "leadMs": 791,
       "firstToLastMs": 23808,
-      "p95IntervalErrorMs": 3,
-      "maxIntervalErrorMs": 5
+      "p95IntervalErrorMs": 48,
+      "maxIntervalErrorMs": 50
     },
     {
       "name": "Brahms’s Lullaby",
       "columns": 101,
       "notes": 54,
-      "leadMs": 793,
-      "firstToLastMs": 20176,
-      "p95IntervalErrorMs": 4,
-      "maxIntervalErrorMs": 6
+      "leadMs": 792,
+      "firstToLastMs": 20228,
+      "p95IntervalErrorMs": 55,
+      "maxIntervalErrorMs": 58
     },
     {
       "name": "Greensleeves",
       "columns": 89,
       "notes": 51,
-      "leadMs": 786,
-      "firstToLastMs": 14193,
-      "p95IntervalErrorMs": 4,
-      "maxIntervalErrorMs": 4
+      "leadMs": 761,
+      "firstToLastMs": 14189,
+      "p95IntervalErrorMs": 50,
+      "maxIntervalErrorMs": 53
     },
     {
       "name": "Frère Jacques",
       "columns": 128,
       "notes": 64,
-      "leadMs": 764,
-      "firstToLastMs": 19223,
-      "p95IntervalErrorMs": 4,
-      "maxIntervalErrorMs": 9
+      "leadMs": 774,
+      "firstToLastMs": 19221,
+      "p95IntervalErrorMs": 50,
+      "maxIntervalErrorMs": 53
     },
     {
       "name": "Jingle Bells",
       "columns": 114,
       "notes": 51,
-      "leadMs": 791,
-      "firstToLastMs": 15953,
-      "p95IntervalErrorMs": 3,
-      "maxIntervalErrorMs": 5
+      "leadMs": 799,
+      "firstToLastMs": 15949,
+      "p95IntervalErrorMs": 43,
+      "maxIntervalErrorMs": 52
     }
   ]
 }

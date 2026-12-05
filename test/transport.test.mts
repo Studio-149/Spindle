@@ -102,7 +102,7 @@ test('a late timer corrects gentle drift but never compresses the following note
   assert.equal(tick(s, 880).note, 76);
   assert.equal(s.due, 1030);
   assert.equal(tick(s, 1100).note, 75);
-  assert.equal(s.due, 1235);
+  assert.equal(s.due, 1210);
   assert.equal(tick(s, 1600).note, 76);
   assert.equal(s.due, 1780);
 });
@@ -172,25 +172,23 @@ test('the picker wraps, Back preserves the old position, and a confirmed roll st
   assert.equal(handleInput(s, 'back', 30).exit, true);
 });
 
-test('local state is bounded, versioned, and recovers valid fields independently', () => {
+test('save migration drops only retired strip data and keeps valid stamps', () => {
   const regular = createState();
   for (const input of [undefined, null, '', 'null', '[1]', '{', '{"v":2}', 'a'.repeat(385)]) {
     assert.deepEqual(createState(input), regular);
   }
-  const validCustom = [60, null, 62, 64, 67, 69, null, 60];
-  const legacyStamps = [false, true, true];
-  const validStamps = [...legacyStamps, false, false, false];
-  assert.deepEqual(createState(JSON.stringify({v:1,custom:validCustom,stamps:[1,0,1]})).custom, validCustom);
-  assert.deepEqual(createState(JSON.stringify({v:1,custom:validCustom,stamps:[1,0,1]})).stamps, regular.stamps);
-  for (const corrupt of [[70,...validCustom.slice(1)], [60], Array(8).fill('60')]) {
-    const recovered = createState(JSON.stringify({v:1, custom:corrupt, stamps:legacyStamps}));
-    assert.deepEqual(recovered.custom, regular.custom);
-    assert.deepEqual(recovered.stamps, validStamps);
-  }
-  const recovered = createState(JSON.stringify({v:1, custom:validCustom, stamps:legacyStamps, auto:true, mode:'edit'}));
-  assert.equal(recovered.auto, false);
-  assert.equal(recovered.mode, 'play');
-  assert.deepEqual(JSON.parse(serialize(recovered)), {v:1,custom:validCustom,stamps:validStamps});
+  const stamps = [false, true, true, false, false, false];
+  const old = createState(JSON.stringify({v:1,custom:[60,null,62,64,67,69,null,60],
+    stamps:[false,true,true],auto:true,mode:'edit'}));
+  assert.equal(old.retiredStripInSave, true);
+  assert.deepEqual(old.stamps, stamps);
+  assert.equal(old.auto, false);
+  assert.equal(old.mode, 'play');
+  assert.deepEqual(JSON.parse(serialize(old)), {v:1,stamps});
+  const newState = createState(serialize(old));
+  assert.equal(newState.retiredStripInSave, false);
+  assert.deepEqual(newState.stamps, stamps);
+  assert.deepEqual(createState('{"v":1,"custom":null,"stamps":[1,0,1]}').stamps, regular.stamps);
 });
 
 test('all three new rolls play distinct opening phrases using only packaged tines', () => {

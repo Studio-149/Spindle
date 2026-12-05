@@ -21,7 +21,7 @@ Play six familiar melodies, from Beethoven to traditional rounds. Finish a strip
 | Start/Pause | Start, resume or pause autoplay. Turn the wheel any time to take over. |
 | Back | Return from Roll Library without switching, or leave Spindle from the playing screen. |
 
-After the last column, turn forward once to replay, or press Start for a fresh lead-in. The **Music box sound** setting lets you crank silently. Existing stamps and sound settings survive the update. The earlier **Your Strip** editor is not in this version’s library; previously saved tune data remains intact.
+After the last column, turn forward once to replay, or press Start for a fresh lead-in. The **Music box sound** setting lets you crank silently. Existing stamps and sound settings survive the update. The earlier **Your Strip** editor is not in this version’s library. The app removes its obsolete note data on first launch.
 
 ## The rolls
 

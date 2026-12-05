@@ -7,7 +7,7 @@
 - Extend every arrangement; start fresh autoplay after a 750 ms READY cue.
 - Turn the wheel to crank a paper roll, or use automatic playback.
 - Turn backwards to retrace a phrase. Finish a classical roll to collect its stamp and see the clockwork bird bow.
-- Remove the personal strip from Roll Library. Keep prior tune data, stamps and sound settings on upgrade.
+- Remove the personal strip and its obsolete save data. Keep stamps and sound settings on upgrade.
 - Preserve note order through short speaker delays, and discard waiting notes on reversal rather than playing them late.
 
 ## 0.1.1

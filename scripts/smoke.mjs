@@ -18,7 +18,7 @@ const { barLog } = await tool('cli/system.mjs');
 const { runOutcome } = await tool('cli/app-log.mjs');
 const { ROLLS } = await import('../src/music.ts');
 const { id, version } = JSON.parse(await readFile(join(root, 'src/appmeta/manifest.json')));
-const out = join(root, '.busy-artifacts');
+const out = process.env.SPINDLE_ARTIFACTS_DIR || join(root, '.busy-artifacts');
 await mkdir(out, { recursive: true });
 const stateDir = await mkdtemp(join(tmpdir(), 'spindle-smoke-'));
 const checks = [];
@@ -202,8 +202,23 @@ try {
   const api = await (await response('/api/version')).json();
   checked('Stock firmware exposes the pinned API', api.api_semver === pin.api);
   await cli('app', 'install', archive, '--addr', new URL(server.url).host);
+  // Seed the previous save layout through the stock storage API before
+  // launch; only Spindle's key should have its obsolete tune field removed.
+  const legacy = { v: 1, custom: [60, null, 62, null, 69, null, null, 60], stamps: Array(6).fill(false) };
+  const oldStorage = JSON.stringify({ format_version: 1, data: { 'spindle.v1': JSON.stringify(legacy), 'untouched': 'keep' } });
+  const seedPath = storagePath.replace('/read?', '/write?');
+  const seed = await fetch(server.url + seedPath, { method: 'POST', headers: {'Content-Type':'application/octet-stream'}, body:oldStorage });
+  assert.ok(seed.ok, 'Seed old Spindle save: ' + seed.status);
   await run();
   await until('the opening roll and six empty stamp slots', async () => stampLevels(await frame('back')) === emptyStamps);
+  await until('legacy save migration', async () => {
+    const current = await saved();
+    return current && !('custom' in current);
+  });
+  const migrated = await (await response(storagePath)).json();
+  assert.equal(migrated.data.untouched, 'keep');
+  assert.deepEqual(await saved(), { v: 1, stamps: legacy.stamps });
+  checks.push('The old custom roll is removed while all stamps and other saved keys are unchanged');
   const opening = await capture('opening');
   checked('Both displays render on launch', ['front', 'back'].every(s => new Set(opening[s]).size >= 4));
   await silent('down', 150);

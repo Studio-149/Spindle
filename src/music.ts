@@ -1,8 +1,7 @@
 // Instrumental excerpts transcribed for a punched paper strip. A blank column
 // lets the previous tine decay. Numbers are MIDI pitches, shared with the sound assets.
 export type Note = number | null;
-// Keep recognizing existing private save data even though the editor is retired.
-export const LEGACY_PITCHES: readonly Note[] = [null, 60, 62, 64, 67, 69];
+
 
 interface Roll {
   name: string;

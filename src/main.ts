@@ -5,19 +5,22 @@ import { renderDisplay } from './display.ts';
 import { createState, FINALE_MS, handleInput, serialize, tick, type Effects } from './transport.ts';
 
 const SAVE_KEY = 'spindle.v1';
+const AUTO_REDRAW_MS = 280;
 
 function main() {
   let saved: string | null = null;
   try { saved = localStorage.getItem(SAVE_KEY); } catch { /* Start with fresh paper. */ }
   const state = createState(saved);
-  let savePending = false;
+  let savePending = state.retiredStripInSave;
   function save() {
     if (!savePending) return;
     try {
       localStorage.setItem(SAVE_KEY, serialize(state));
       savePending = false;
-    } catch { /* Keep the edit in memory and try again on the next input or exit. */ }
+    } catch { /* Keep the stamps in memory and retry on the next input or exit. */ }
   }
+
+  save();
 
   const audio = createAudio(
     pitch => device.AudioPlay({ application_name: manifest.id, path: 'sounds/tine-' + pitch + '.snd' }, { timeout: 550 }),
@@ -41,6 +44,7 @@ function main() {
   let shown: Record<string, string> = {};
   let timer: number | undefined;
   let wakeAt = Infinity;
+  let autoPaintNotBefore = 0;
 
   async function draw() {
     const frame = renderDisplay(state, Date.now());
@@ -58,7 +62,10 @@ function main() {
   }
 
   function paint() {
-    if (done || drawing || !dirty || Date.now() < retryAt) return;
+    const now = Date.now();
+    const autoMotion = state.auto && state.step >= 0;
+    if (done || drawing || !dirty || now < retryAt || (autoMotion && now < autoPaintNotBefore)) return;
+    if (autoMotion) autoPaintNotBefore = now + AUTO_REDRAW_MS;
     dirty = false;
     drawing = draw().then(() => { retryAt = 0; }, () => {
       if (!retryAt) console.error('Spindle display unavailable; retrying.');
@@ -96,7 +103,10 @@ function main() {
       wakeAt = Infinity;
       timer = undefined;
       dirty = true;
-      apply(tick(state, Date.now()));
+      const leadingIn = state.auto && state.step < 0;
+      const result = tick(state, Date.now());
+      if (leadingIn && result.moved) autoPaintNotBefore = 0;
+      apply(result);
     }, Math.max(1, next - now));
   }
 
@@ -121,13 +131,14 @@ function main() {
       audio.discardPending();
     }
     dirty = dirty || effect.changed;
-    paint();
     schedule();
+    paint();
   }
 
   const detach = listen('input', event => {
     if (done) return;
     const now = Date.now();
+    autoPaintNotBefore = 0;
     if (event.key === 'encoder') {
       const direction = event.delta > 0 ? 1 : -1;
       const listening = state.mode === 'play';
