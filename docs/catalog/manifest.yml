@@ -2,14 +2,14 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Studio-149/Spindle.git
-    commit_sha: f2b6e0bd9fa38e17df843a5f089ca6429253e211
+    commit_sha: b125bf8ebb6378dd4e45c37edc31d55fddd89d51
 category: music
 short_description: "A hand-cranked music box. Turn the wheel to play a paper roll, or punch your own tune."
 description: |
   Turn the BUSY Bar wheel to feed a punched paper strip through a tiny brass music box.
   Your hand sets the pace. Turn backwards to retrace a phrase, or press Start to let the roll play itself.
 
-  Play short arrangements of Für Elise, Ode to Joy and Brahms’s Lullaby. Finish a classical strip
+  Play Für Elise, Ode to Joy, Brahms’s Lullaby, Greensleeves, Frère Jacques and Jingle Bells. Finish a built-in strip
   to collect its stamp and see the clockwork bird bow. In Your Strip, punch notes or rests into
   eight columns, then audition the tune. Spindle saves your tune and stamps on the Bar.
 
@@ -20,14 +20,18 @@ controls:
   ok: Press the wheel to open the strip picker or confirm a choice. In the editor, change the note or rest.
   back: Go back through menus or stop a preview. On the playing screen, exit Spindle.
 changelog: |
-  First catalog release. Crank three classical rolls, collect their stamps, or punch and save
+  First catalog release. Crank six rolls, collect their stamps, or punch and save
   your own eight-column tune. Reverse with the wheel or start automatic playback.
 screenshots:
   - screenshots/front-1.png
   - screenshots/front-2.png
   - screenshots/front-3.png
+  - screenshots/front-4.png
+  - screenshots/front-5.png
+  - screenshots/front-6.png
 back_screenshots:
   - screenshots/back-1.png
   - screenshots/back-2.png
   - screenshots/back-3.png
   - screenshots/back-4.png
+  - screenshots/back-5.png
