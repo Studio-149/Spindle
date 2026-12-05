@@ -1,0 +1,52 @@
+{
+  "firmware": "1.5.1",
+  "source": "3201ea35f8cb947e6050bf31c985c0ec99e0a851",
+  "package_sha256": "40f4e982aedcf18bf5ca986b5721d33a181d4d0b1fe54617283f85eb5e10c5bd",
+  "method": "Paired BUSY Bar display polling. Finish times are the first observation of the rear curtain call, not acoustic measurements.",
+  "front_picker_wrap": true,
+  "ready_cancel_and_wheel_takeover": true,
+  "rolls": [
+    {
+      "roll": "Für Elise",
+      "ready_ms": 231,
+      "first_motion_ms": 1059,
+      "finish_ms": 23623,
+      "nominal_finish_ms": 23045
+    },
+    {
+      "roll": "Ode to Joy",
+      "ready_ms": 157,
+      "first_motion_ms": 1061,
+      "finish_ms": 30484,
+      "nominal_finish_ms": 29198
+    },
+    {
+      "roll": "Brahms’s Lullaby",
+      "ready_ms": 159,
+      "first_motion_ms": 1108,
+      "finish_ms": 24478,
+      "nominal_finish_ms": 23950
+    },
+    {
+      "roll": "Greensleeves",
+      "ready_ms": 155,
+      "first_motion_ms": 1078,
+      "finish_ms": 21599,
+      "nominal_finish_ms": 20462
+    },
+    {
+      "roll": "Frère Jacques",
+      "ready_ms": 165,
+      "first_motion_ms": 1015,
+      "finish_ms": 29927,
+      "nominal_finish_ms": 29198
+    },
+    {
+      "roll": "Jingle Bells",
+      "ready_ms": 158,
+      "first_motion_ms": 1037,
+      "finish_ms": 27044,
+      "nominal_finish_ms": 26062
+    }
+  ]
+}
