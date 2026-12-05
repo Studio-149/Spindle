@@ -1,9 +1,9 @@
 # Spindle catalog submission packet
 
-**Ready for author review; not submitted.** Spindle 1.0.0 is a Music entry under `dev.studio149.spindle`. The draft pins [the exact public source](https://github.com/Studio-149/Spindle/commit/18f964cad13bab4e9cb3cac3c3f7f527a2110bd2), not the moving head of main.
+**Submitted to the BUSY JS Apps Contest on 5 December 2026.** [Catalog pull request #353](https://github.com/busy-app/busy-apps-catalog/pull/353) records the entry and its current review status. Spindle 1.0.0 is a Music entry under `dev.studio149.spindle`. The entry pins [the exact public source](https://github.com/Studio-149/Spindle/commit/18f964cad13bab4e9cb3cac3c3f7f527a2110bd2), not the moving head of main.
 
 - [Catalog manifest](catalog/manifest.yml): the only file to copy into the catalog is `applications/dev.studio149.spindle/manifest.yml`.
-- [Pull request draft](catalog/PR-DRAFT.md): proposed text and AI disclosure. Every author declaration and the optional contest checkbox are unchecked.
+- [Pull request draft](catalog/PR-DRAFT.md): archived preparation text and AI disclosure. The submitted pull request includes the completed author checklist and contest opt-in.
 - [Native screenshot gallery](catalog/GALLERY.md): nine front captures and six rear captures. The first is the year-round Rosewood cover. All are native PNGs from the official emulator.
 - Optional reviewer MP4/GIF and social drafts are delivered separately to the author; these are not manifest fields. The original demonstration remains historical only.
 - [Music and asset credits](CREDITS.md), [playtest notes](PLAYTEST.md), and [release notes](../CHANGELOG.md).
@@ -19,4 +19,4 @@
 | Catalog-style archive | 1,301,095 bytes, SHA-256 `e58108b8ebe3997c3dd4236b1f364d875b5dc7c5c6af0b5f190586c08db4e85f`. All 93 payload files match the tested themed build byte-for-byte. |
 | Physical validation | Verified the exact themed build on the Bar, saw all six front picker cards, and ran Jingle Bells through to its themed bow in 26.4 seconds. [Themed hardware pass](theme-validation.json) · [Earlier six-roll baseline](bar-validation.json). |
 
-Before an eventual submission, review the [terms for authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md) and, if entering, the [contest rules](https://busy.app/pages/terms-of-js-apps-contest). Nothing here accepts either set of terms. Physical listening and wheel feel are not covered by emulator tests.
+The submitted pull request links the [terms for authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md) and the [contest rules](https://busy.app/pages/terms-of-js-apps-contest). The hardware and emulator observations are recorded separately above.
