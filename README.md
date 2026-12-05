@@ -27,12 +27,12 @@ After the last column, turn forward once to replay, or press Start for a fresh l
 
 | Paper strip | Approx. automatic performance | Listen for |
 | --- | ---: | --- |
-| *Für Elise* · Beethoven | 17 sec | The familiar E and D♯ figure, a brighter answer, then the return. |
-| *Ode to Joy* · Beethoven | 25 sec | The full theme, its middle phrase and a return to the tune. |
-| *Brahms’s Lullaby* · Brahms | 22 sec | The lullaby’s longer closing strain and held notes. |
-| *Greensleeves* · traditional | 15 sec | The minor opening and the high refrain. |
-| *Frère Jacques* · traditional | 20 sec | A second pass an octave down, like answering bells. |
-| *Jingle Bells* · James Pierpont | 17 sec | Both turns of the chorus, with a final resolution. |
+| *Für Elise* · Beethoven | 23 sec | The familiar E and D♯ figure, a brighter answer, then the return. |
+| *Ode to Joy* · Beethoven | 29 sec | The full theme, its middle phrase and a return to the tune. |
+| *Brahms’s Lullaby* · Brahms | 24 sec | The lullaby’s longer closing strain and held notes. |
+| *Greensleeves* · traditional | 20 sec | The minor opening and the high refrain. |
+| *Frère Jacques* · traditional | 29 sec | A second pass an octave down, like answering bells. |
+| *Jingle Bells* · James Pierpont | 26 sec | Both turns of the chorus, with a final resolution. |
 
 Studio 149 arranged the excerpts, drew the mechanism and synthesized the individual metal tines. The app plays offline. [Music and asset credits](docs/CREDITS.md)
 

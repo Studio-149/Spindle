@@ -24,7 +24,7 @@ const jacques: readonly Note[] = [
 
 export const ROLLS: readonly Roll[] = [
   {
-    name: 'Für Elise', title: 'FÜR ELISE', tempo: 180,
+    name: 'Für Elise', title: 'FÜR ELISE', tempo: 245,
     notes: [
       76, 75, 76, 75, 76, 71, 74, 72, 69, null, null,
       60, 64, 69, 71, null, null, 64, 68, 71, 72, null, null, 64,
@@ -38,7 +38,7 @@ export const ROLLS: readonly Roll[] = [
     ],
   },
   {
-    name: 'Ode to Joy', title: 'ODE TO JOY', tempo: 192,
+    name: 'Ode to Joy', title: 'ODE TO JOY', tempo: 224,
     notes: [
       76, null, 76, null, 77, null, 79, null,
       79, null, 77, null, 76, null, 74, null,
@@ -59,7 +59,7 @@ export const ROLLS: readonly Roll[] = [
     ],
   },
   {
-    name: 'Brahms’s Lullaby', title: 'LULLABY', tempo: 208,
+    name: 'Brahms’s Lullaby', title: 'LULLABY', tempo: 232,
     notes: [
       76, 76, 79, null, null, null, 76, 76, 79, null, null, null,
       76, 79, 84, null, 83, null, 81, null, 81, null, 79, null,
@@ -73,7 +73,7 @@ export const ROLLS: readonly Roll[] = [
     ],
   },
   {
-    name: 'Greensleeves', title: 'GREENSLEEVES', tempo: 165,
+    name: 'Greensleeves', title: 'GREENSLEEVES', tempo: 224,
     // Opening strain in A minor; blanks lengthen the sustained notes.
     notes: [
       69, 72, null, 74, 76, null, null, 77, 76, null, 74,
@@ -87,12 +87,12 @@ export const ROLLS: readonly Roll[] = [
     ],
   },
   {
-    name: 'Frère Jacques', title: 'FRERE JACQUES', tempo: 155,
+    name: 'Frère Jacques', title: 'FRERE JACQUES', tempo: 224,
     // Second pass drops an octave, like the answering bells of a round.
     notes: [...jacques, ...jacques.map(n => n === null ? null : n - 12)],
   },
   {
-    name: 'Jingle Bells', title: 'JINGLE BELLS', tempo: 145,
+    name: 'Jingle Bells', title: 'JINGLE BELLS', tempo: 224,
     // Opening half of the traditional chorus, transposed to C.
     notes: [
       76, null, 76, null, 76, null, null, null,

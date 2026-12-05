@@ -82,11 +82,11 @@ test('auto waits 750 ms at the start, then plays at tempo without catch-up burst
   assert.equal(s.due, 850);
   assert.equal(tick(s, 849).changed, false);
   assert.equal(tick(s, 850).note, 76);
-  assert.equal(tick(s, 1029).changed, false);
-  assert.equal(tick(s, 1030).note, 75);
+  assert.equal(tick(s, 1094).changed, false);
+  assert.equal(tick(s, 1095).note, 75);
   assert.equal(tick(s, 2000).note, 76);
   assert.equal(s.step, 2);
-  assert.equal(s.due, 2180);
+  assert.equal(s.due, 2245);
   assert.equal(handleInput(s, 'ccw', 2050).note, 75);
   assert.equal(s.auto, false);
   assert.equal(tick(s, 3000).changed, false);
@@ -100,11 +100,11 @@ test('a late timer corrects gentle drift but never compresses the following note
   const s = createState();
   handleInput(s, 'start', 100);
   assert.equal(tick(s, 880).note, 76);
-  assert.equal(s.due, 1030);
-  assert.equal(tick(s, 1100).note, 75);
-  assert.equal(s.due, 1210);
+  assert.equal(s.due, 1095);
+  assert.equal(tick(s, 1195).note, 75);
+  assert.equal(s.due, 1379);
   assert.equal(tick(s, 1600).note, 76);
-  assert.equal(s.due, 1780);
+  assert.equal(s.due, 1845);
 });
 
 test('the pause button, wheel takeover, picker and Back cancel the lead-in', () => {

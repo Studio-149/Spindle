@@ -5,7 +5,7 @@ import { renderDisplay } from './display.ts';
 import { createState, FINALE_MS, handleInput, serialize, tick, type Effects } from './transport.ts';
 
 const SAVE_KEY = 'spindle.v1';
-const AUTO_REDRAW_MS = 280;
+const AUTO_REDRAW_MS = 340;
 
 function main() {
   let saved: string | null = null;
@@ -131,8 +131,8 @@ function main() {
       audio.discardPending();
     }
     dirty = dirty || effect.changed;
-    schedule();
     paint();
+    schedule();
   }
 
   const detach = listen('input', event => {

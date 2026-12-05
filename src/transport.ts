@@ -177,8 +177,8 @@ export function tick(s: State, now: number): Effects {
       const late = now - s.due;
       // Correct small scheduler delays without accumulating them each step.
       // After a real stall, keep all columns and rebase instead of rushing.
-      s.due = late > tempo * 0.75 ? now + tempo
-        : Math.max(s.due + tempo, now + Math.ceil(tempo * 0.55));
+      s.due = late > tempo / 2 ? now + tempo
+        : Math.max(s.due + tempo, now + Math.ceil(tempo * 0.75));
     }
   } else if (s.finaleAt >= 0 && now - s.finaleAt >= FINALE_MS) {
     s.finaleAt = -1;

@@ -32,8 +32,8 @@
   ],
   "passed": true,
   "archive": {
-    "bytes": 1278350,
-    "sha256": "c4f5c06f261e5f42b9195171ef2f455f8dfbe1136359e08591bc6e7ed2b589ce"
+    "bytes": 1278341,
+    "sha256": "40f4e982aedcf18bf5ca986b5721d33a181d4d0b1fe54617283f85eb5e10c5bd"
   },
   "firstPluck": {
     "bytes": 74970,
@@ -45,55 +45,55 @@
       "name": "Für Elise",
       "columns": 92,
       "notes": 71,
-      "leadMs": 761,
-      "firstToLastMs": 15837,
-      "p95IntervalErrorMs": 53,
-      "maxIntervalErrorMs": 53
+      "leadMs": 807,
+      "firstToLastMs": 21562,
+      "p95IntervalErrorMs": 8,
+      "maxIntervalErrorMs": 9
     },
     {
       "name": "Ode to Joy",
       "columns": 128,
       "notes": 62,
-      "leadMs": 791,
-      "firstToLastMs": 23808,
-      "p95IntervalErrorMs": 48,
-      "maxIntervalErrorMs": 50
+      "leadMs": 770,
+      "firstToLastMs": 27778,
+      "p95IntervalErrorMs": 7,
+      "maxIntervalErrorMs": 8
     },
     {
       "name": "Brahms’s Lullaby",
       "columns": 101,
       "notes": 54,
       "leadMs": 792,
-      "firstToLastMs": 20228,
-      "p95IntervalErrorMs": 55,
-      "maxIntervalErrorMs": 58
+      "firstToLastMs": 22499,
+      "p95IntervalErrorMs": 5,
+      "maxIntervalErrorMs": 6
     },
     {
       "name": "Greensleeves",
       "columns": 89,
       "notes": 51,
-      "leadMs": 761,
-      "firstToLastMs": 14189,
-      "p95IntervalErrorMs": 50,
-      "maxIntervalErrorMs": 53
+      "leadMs": 769,
+      "firstToLastMs": 19265,
+      "p95IntervalErrorMs": 2,
+      "maxIntervalErrorMs": 2
     },
     {
       "name": "Frère Jacques",
       "columns": 128,
       "notes": 64,
-      "leadMs": 774,
-      "firstToLastMs": 19221,
-      "p95IntervalErrorMs": 50,
-      "maxIntervalErrorMs": 53
+      "leadMs": 806,
+      "firstToLastMs": 27773,
+      "p95IntervalErrorMs": 2,
+      "maxIntervalErrorMs": 3
     },
     {
       "name": "Jingle Bells",
       "columns": 114,
       "notes": 51,
-      "leadMs": 799,
-      "firstToLastMs": 15949,
-      "p95IntervalErrorMs": 43,
-      "maxIntervalErrorMs": 52
+      "leadMs": 793,
+      "firstToLastMs": 24640,
+      "p95IntervalErrorMs": 2,
+      "maxIntervalErrorMs": 3
     }
   ]
 }

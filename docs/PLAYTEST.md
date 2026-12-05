@@ -34,7 +34,7 @@ Pressing the wheel from playback now shows a titled roll card on the front and t
 
 Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a save from the three-roll preview restores the existing three stamps in place. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
 
-The current candidate extends all six rolls, adds a visible 750 ms READY cue before a fresh automatic run, and removes the old personal-roll editor. On launch it removes the retired tune from existing saves without changing stamps or unrelated keys. The native run plays every extended roll at its normal tempo and compares the complete audible note sequence, lead-in and inter-note timing; hand cranking still has no lead-in. Auto advances the audio transport on every column but limits display updates to about four per second so the physical display does not slow down the melody.
+The current candidate extends all six rolls, adds a visible 750 ms READY cue before a fresh automatic run, and removes the old personal-roll editor. On launch it removes the retired tune from existing saves without changing stamps or unrelated keys. The native run plays every extended roll at its normal tempo and compares the complete audible note sequence, lead-in and inter-note timing; hand cranking still has no lead-in. Auto advances the audio transport on every column but limits display updates to about three per second so the physical display does not slow down the melody.
 
 ## 0.1.1 crank response
 
