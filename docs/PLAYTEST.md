@@ -2,7 +2,7 @@
 
 ## What to try on a physical Bar
 
-Set the device to a comfortable listening volume. Open Spindle and leave the wheel still for a few seconds. Turn **five individual clicks**. The notes should be E–D♯–E–D♯–E, each shaped by the time between your turns. Turn back once. The paper should rewind one column and play D♯. Check the very first note after silence as well as the notes that follow closely.
+In **Apps → Spindle**, highlight the on-screen **Start** and press the wheel. If **Setup** is highlighted, Spindle is still in the Bar’s launcher and its controls won’t work yet. Once the paper roll appears, press the wheel to open the song list. For the opening roll test, leave Für Elise selected and set a comfortable listening volume. Turn **five individual clicks**. The notes should be E–D♯–E–D♯–E, each shaped by the time between your turns. Turn back once. The paper should rewind one column and play D♯. Check the very first note after silence as well as the notes that follow closely.
 
 | Try | Observe |
 | --- | --- |
