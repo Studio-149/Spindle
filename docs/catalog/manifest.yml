@@ -2,7 +2,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Studio-149/Spindle.git
-    commit_sha: 857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b
+    commit_sha: 18f964cad13bab4e9cb3cac3c3f7f527a2110bd2
 category: music
 short_description: "Turn the BUSY Bar wheel to play a pocket music box with six illustrated rolls."
 description: |
