@@ -2,7 +2,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Studio-149/Spindle.git
-    commit_sha: fd70f972b70ef4cd9778435e1c48d071333a6b67
+    commit_sha: f1d70ec38849fa555013b705d318385b786011a2
 category: music
 short_description: "A hand-cranked music box. Turn the wheel to play six paper rolls, or let the music box play itself."
 description: |
