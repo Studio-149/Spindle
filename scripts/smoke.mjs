@@ -246,6 +246,18 @@ try {
   await delay(650);
   checked('A rapid spin advances every column and leaves no queued plucks after stopping',
     (await pitches()).length === atRest.length);
+  await repeat('ok', 2);
+  const ahead = (await pitches()).length;
+  for (let n = 0; n < 5; n++) {
+    await press('up');
+    await delay(65);
+  }
+  await until('five distinct plucks at a steady hand-crank pace', async () => (await pitches()).length >= ahead + 5);
+  checked('A steady five-click crank plays every pitched column in order',
+    JSON.stringify((await pitches()).slice(ahead)) === JSON.stringify([76, 75, 76, 75, 76]));
+  await played('down', 75);
+  await delay(155);
+  checked('Reversal plays the previous column with no extra forward note', (await pitches()).length === ahead + 6);
   for (const index of [1,2]) {
     await repeat('ok', 1);
     await repeat('up', 1);

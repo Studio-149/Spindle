@@ -3,20 +3,25 @@ type Pluck = { pitch: number; expires: number };
 // An 850 ms tine can begin 100 ms after the request on a cold amplifier.
 const MAX_RING_MS = 950;
 
-/** The paper tracks every turn. The one speaker only needs the newest fresh pluck. */
+const FRESH_PLUCK_MS = 120;
+// Two waiting notes absorb a short acknowledgement stall without building an
+// audible backlog. At high speed, keep the most recent punched columns.
+const MAX_WAITING = 2;
+
+/** Track every column visually and preserve the order of fresh audible plucks. */
 export function createAudio(
   play: (pitch: number) => Promise<unknown>,
   stop: () => Promise<unknown>,
   now = () => Date.now(),
 ) {
-  let queued: Pluck | undefined;
+  const queued: Pluck[] = [];
   let stopping = false;
   let activeUntil = 0;
   let worker: Promise<void> | undefined;
   let playing = false;
 
   async function drain() {
-    while (stopping || queued) {
+    while (stopping || queued.length) {
       if (stopping) {
         stopping = false;
         // Clear ownership before awaiting the request. Repeated menu/exit
@@ -25,8 +30,7 @@ export function createAudio(
         try { await stop(); } catch { /* Another app may already own the speaker. */ }
         continue;
       }
-      const next = queued;
-      queued = undefined;
+      const next = queued.shift();
       if (!next || now() > next.expires) continue;
       playing = true;
       try {
@@ -41,7 +45,7 @@ export function createAudio(
     if (!worker) {
       worker = drain().then(() => {
         worker = undefined;
-        if (stopping || queued) return pump();
+        if (stopping || queued.length) return pump();
       });
     }
     return worker;
@@ -49,12 +53,14 @@ export function createAudio(
 
   return {
     pluck(pitch: number) {
-      queued = { pitch, expires: now() + 120 };
+      const time = now();
+      while (queued.length && (queued[0].expires < time || queued.length >= MAX_WAITING)) queued.shift();
+      queued.push({ pitch, expires: time + FRESH_PLUCK_MS });
       void pump();
     },
-    rest() { queued = undefined; },
+    discardPending() { queued.length = 0; },
     silence(): Promise<void> {
-      queued = undefined;
+      queued.length = 0;
       if (playing || now() < activeUntil) stopping = true;
       return stopping || worker ? pump() : Promise.resolve();
     },

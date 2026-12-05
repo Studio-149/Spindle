@@ -116,7 +116,7 @@ function main() {
       else if (audible === undefined) firstPluck = { pitch: effect.note, until: Date.now() + 120 };
     } else if (effect.moved) {
       firstPluck = undefined;
-      audio.rest();
+      audio.discardPending();
     }
     dirty = dirty || effect.changed;
     paint();
@@ -127,7 +127,17 @@ function main() {
     if (done) return;
     const now = Date.now();
     if (event.key === 'encoder') {
-      apply(handleInput(state, event.delta > 0 ? 'cw' : 'ccw', now, event.delta));
+      const direction = event.delta > 0 ? 1 : -1;
+      const listening = state.mode === 'play';
+      const previous = state.direction;
+      const wasAuto = state.auto;
+      const effect = handleInput(state, direction > 0 ? 'cw' : 'ccw', now, event.delta);
+      if (listening && (effect.moved || effect.changed) && (wasAuto || (previous !== 0 && previous !== direction))) {
+        // A reversal must not play an old forward note after it.
+        firstPluck = undefined;
+        audio.discardPending();
+      }
+      apply(effect);
     } else if (event.action === 'short') {
       apply(handleInput(state, event.key, now));
     }

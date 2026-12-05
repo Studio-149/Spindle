@@ -26,23 +26,47 @@ function rig() {
   return { audio, log, reply, advance: (ms: number) => { time += ms; } };
 }
 
-test('a rapid turn keeps only the newest unacknowledged pluck, including repeated pitches', async () => {
+test('a brief device stall preserves the next two plucks in order, even a repeated pitch', async () => {
+  const { audio, log, reply, advance } = rig();
+  audio.pluck(76);
+  advance(40);
+  audio.pluck(75);
+  advance(40);
+  audio.pluck(75);
+  assert.deepEqual(log, [76]);
+  await reply();
+  assert.deepEqual(log, [76, 75]);
+  await reply();
+  assert.deepEqual(log, [76, 75, 75]);
+  await reply();
+});
+
+test('a hard spin keeps only the two newest waiting plucks', async () => {
+  const { audio, log, reply } = rig();
+  for (const pitch of [76, 75, 74, 73, 72]) audio.pluck(pitch);
+  await reply();
+  await reply();
+  await reply();
+  assert.deepEqual(log, [76, 73, 72]);
+});
+
+test('a change of direction replaces unplayed forward notes with the reverse note', async () => {
   const { audio, log, reply } = rig();
   audio.pluck(76);
   audio.pluck(75);
   audio.pluck(76);
-  assert.deepEqual(log, [76]);
+  audio.discardPending();
+  audio.pluck(71);
   await reply();
-  assert.deepEqual(log, [76, 76]);
   await reply();
-  assert.deepEqual(log, [76, 76]);
+  assert.deepEqual(log, [76, 71]);
 });
 
 test('a blank paper column cancels the pending pluck and leaves the previous tine ringing', async () => {
   const { audio, log, reply } = rig();
   audio.pluck(60);
   audio.pluck(62);
-  audio.rest();
+  audio.discardPending();
   await reply();
   assert.deepEqual(log, [60]);
   audio.pluck(64);

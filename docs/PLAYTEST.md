@@ -1,4 +1,4 @@
-# Playing and checking Spindle 0.1.0
+# Playing and checking Spindle
 
 ## What to try on a physical Bar
 
@@ -26,9 +26,15 @@ npm run build
 npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 ```
 
-The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The 18 focused tests cover the transport and single-voice audio queue. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
+The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The 20 focused tests cover the transport and single-voice audio queue. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
 
-## Recorded on 5 December 2026
+## 0.1.1 crank response
+
+A short delay from the speaker no longer collapses an ordinary run of notes into its last note. Up to two recent plucks can wait, each for no more than 120 ms before being sent. A hard spin still advances every column; old plucks are skipped rather than playing after your hand stops. Reversing drops waiting notes from the old direction. This keeps the visual position even when the firmware itself batches several detents into one input. The personal strip, classical stamps and mute setting are unchanged.
+
+The official emulator checks a steady five-click phrase, an immediate reverse and a harder spin with no late notes. The physical wheel and speaker remain the final playtest.
+
+## 0.1.0 baseline recorded on 5 December 2026
 
 The 0.1.0 package passed the native smoke run. The opening five manual turns emitted E5, D♯5, E5, D♯5 and E5. The first pluck returned 74,970 bytes from the emulator’s audio stream, byte-for-byte identical to the packaged E5 tine. Two rests started no new sound. A quick four-click spin reached the same 05/45 position as a slow pass, and the log settled after the wheel stopped.
 
