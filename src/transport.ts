@@ -40,7 +40,7 @@ function effects(): Effects {
 export function createState(saved?: string | null): State {
   const s: State = {
     mode: 'play', strip: 0, step: -1, picker: 0, personalAction: 0, cell: 0,
-    custom: [null, null, null, null, null, null, null, null], stamps: [false, false, false],
+    custom: [null, null, null, null, null, null, null, null], stamps: Array<boolean>(CUSTOM_STRIP).fill(false),
     auto: false, due: 0, finaleAt: -1, lastMove: -1, direction: 0,
     audition: false, emptyHint: false,
   };
@@ -53,9 +53,10 @@ export function createState(saved?: string | null): State {
         data.custom.every((n: unknown) => n === null || (typeof n === 'number' && PITCHES.indexOf(n) >= 0))) {
       s.custom = data.custom;
     }
-    if (Array.isArray(data.stamps) && data.stamps.length === s.stamps.length &&
+    if (Array.isArray(data.stamps) && (data.stamps.length === 3 || data.stamps.length === s.stamps.length) &&
         data.stamps.every((b: unknown) => typeof b === 'boolean')) {
-      s.stamps = data.stamps;
+      // The first three slots keep their catalogue order from 1.0.0.
+      for (let i = 0; i < data.stamps.length; i++) s.stamps[i] = data.stamps[i];
     }
   } catch { /* Unusable saved state leaves a playable first roll. */ }
   return s;

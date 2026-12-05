@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import { CUSTOM_STRIP, PITCHES, ROLLS, notesFor } from '../src/music.ts';
 import { FINALE_MS, createState, handleInput, serialize, tick } from '../src/transport.ts';
 import type { State } from '../src/transport.ts';
@@ -113,7 +114,7 @@ test('each classical completion awards its own stamp, bows for three seconds, an
     assert.equal(s.step, 0);
     assert.equal(handleInput(s, 'cw', finished + FINALE_MS + 2, roll.notes.length - 1).save, false);
   }
-  assert.deepEqual(s.stamps, [true, true, true]);
+  assert.deepEqual(s.stamps, [true, true, true, true, true, true]);
   assert.deepEqual(createState(serialize(s)).stamps, s.stamps);
 });
 
@@ -173,7 +174,7 @@ test('Start auditions from column one, bows without a stamp, then returns to the
     assert.equal(e.note, i === 3 ? 60 : null);
     assert.equal(e.save, false);
   }
-  assert.deepEqual(s.stamps, [false, false, false]);
+  assert.deepEqual(s.stamps, [false, false, false, false, false, false]);
   assert.equal(s.auto, false);
   tick(s, s.finaleAt + FINALE_MS);
   assert.equal(s.mode, 'edit');
@@ -213,16 +214,37 @@ test('local state is bounded, versioned, and recovers valid fields independently
     assert.deepEqual(createState(input), regular);
   }
   const validCustom = [60, null, 62, 64, 67, 69, null, 60];
-  const validStamps = [false, true, true];
+  const legacyStamps = [false, true, true];
+  const validStamps = [...legacyStamps, false, false, false];
   assert.deepEqual(createState(JSON.stringify({v:1,custom:validCustom,stamps:[1,0,1]})).custom, validCustom);
   assert.deepEqual(createState(JSON.stringify({v:1,custom:validCustom,stamps:[1,0,1]})).stamps, regular.stamps);
   for (const corrupt of [[70,...validCustom.slice(1)], [60], Array(8).fill('60')]) {
-    const recovered = createState(JSON.stringify({v:1, custom:corrupt, stamps:validStamps}));
+    const recovered = createState(JSON.stringify({v:1, custom:corrupt, stamps:legacyStamps}));
     assert.deepEqual(recovered.custom, regular.custom);
     assert.deepEqual(recovered.stamps, validStamps);
   }
-  const recovered = createState(JSON.stringify({v:1, custom:validCustom, stamps:validStamps, auto:true, mode:'edit'}));
+  const recovered = createState(JSON.stringify({v:1, custom:validCustom, stamps:legacyStamps, auto:true, mode:'edit'}));
   assert.equal(recovered.auto, false);
   assert.equal(recovered.mode, 'play');
   assert.deepEqual(JSON.parse(serialize(recovered)), {v:1,custom:validCustom,stamps:validStamps});
+});
+
+test('all three new rolls play distinct opening phrases using only packaged tines', () => {
+  const opening = [
+    [69, 72, null, 74, 76],
+    [72, null, 74, null, 76],
+    [76, null, 76, null, 76],
+  ];
+  for (const roll of ROLLS.slice(0, CUSTOM_STRIP)) {
+    for (const pitch of new Set(roll.notes)) {
+      if (pitch !== null) assert.ok(existsSync(new URL('../src/resources/sounds/tine-' + pitch + '.snd', import.meta.url)), roll.name);
+    }
+  }
+  for (const [i, expected] of opening.entries()) {
+    const s = createState();
+    pick(s, i + 3);
+    const actual = expected.map((_, n) => handleInput(s, 'cw', 100 + n * 180).note);
+    assert.deepEqual(actual, expected);
+    assert.equal(handleInput(s, 'ccw', 1500).note, expected[expected.length - 2]);
+  }
 });

@@ -16,6 +16,7 @@ const { SCREENS, encodeScreenPng } = await tool('capture/png.mjs');
 const { checkCatalogPng } = await tool('capture/catalog-png.mjs');
 const { barLog } = await tool('cli/system.mjs');
 const { runOutcome } = await tool('cli/app-log.mjs');
+const { ROLLS, CUSTOM_STRIP } = await import('../src/music.ts');
 const { id, version } = JSON.parse(await readFile(join(root, 'src/appmeta/manifest.json')));
 const out = join(root, '.busy-artifacts');
 await mkdir(out, { recursive: true });
@@ -68,10 +69,16 @@ function rearRegion(frame, x, y, width, height) {
   return Buffer.concat(rows);
 }
 const rearArt = frame => rearRegion(frame, 0, 0, 148, 80);
-// Three stamped diamonds brighten from gray level 6 to 15 when earned.
+// The old three stamps stay in the top row; the new three are below.
 function stampLevels(frame) {
-  return [112,123,134].map(x => (frame[65 * 80 + (x >> 1)] >> (4 * (x % 2))) & 15).join(',');
+  return Array.from({ length: CUSTOM_STRIP }, (_, i) => {
+    const x = 112 + (i % 3) * 11;
+    const y = 65 + Math.floor(i / 3) * 6;
+    return (frame[y * 80 + (x >> 1)] >> (4 * (x % 2))) & 15;
+  }).join(',');
 }
+const emptyStamps = '6,6,6,6,6,6';
+const earnedStamps = '15,15,15,15,15,15';
 const title = frame => rearRegion(frame, 24, 21, 96, 18);
 const bravo = frame => rearRegion(frame, 72, 24, 60, 29);
 async function capture(stage) {
@@ -195,7 +202,7 @@ try {
   checked('Stock firmware exposes the pinned API', api.api_semver === pin.api);
   await cli('app', 'install', archive, '--addr', new URL(server.url).host);
   await run();
-  await until('the opening roll and three empty stamp slots', async () => stampLevels(await frame('back')) === '6,6,6');
+  await until('the opening roll and six empty stamp slots', async () => stampLevels(await frame('back')) === emptyStamps);
   const opening = await capture('opening');
   checked('Both displays render on launch', ['front', 'back'].every(s => new Set(opening[s]).size >= 4));
   await silent('down', 150);
@@ -233,7 +240,7 @@ try {
   await delay(850);
   const finale = await capture('bow');
   checked('Finishing Für Elise earns just its stamp and reveals the bow', !(await saved()).stamps[1] &&
-    stampLevels(finale.back) === '15,6,6' && !finale.front.equals(playing.front) && !bravo(finale.back).equals(bravo(playing.back)));
+    stampLevels(finale.back) === '15,6,6,6,6,6' && !finale.front.equals(playing.front) && !bravo(finale.back).equals(bravo(playing.back)));
   await played('up', 76);
   checks.push('One more turn after the finale restarts the roll');
   // Send four wheel clicks at transport speed. The numeric counter must reach
@@ -265,10 +272,25 @@ try {
     await repeat('start', 1);
     await waitForStamp(index);
   }
-  assert.deepEqual((await saved()).stamps, [true,true,true]);
+  assert.deepEqual((await saved()).stamps, [true,true,true,false,false,false]);
   checks.push('Ode to Joy and Brahms’s Lullaby complete on auto-play and earn independent stamps');
 
-  // Brahms -> Your Strip -> Edit. Punch C4, C4, rest, E4, then four rests.
+  for (const [index, first, frameName] of [[3,69,'greensleeves'],[4,72,'frere-jacques'],[5,76,'jingle-bells']]) {
+    await repeat('ok', 1);
+    await repeat('up', 1);
+    if (index === 5) await capture('expanded-picker');
+    await repeat('ok', 1);
+    await played('up', first);
+    await repeat('up', 3);
+    const newRoll = await capture(frameName);
+    checked(ROLLS[index].name + ' opens its own roll and plays its opening note',
+      !title(newRoll.back).equals(title(opening.back)) && !newRoll.front.equals(playing.front));
+    await repeat('up', ROLLS[index].notes.length - 4);
+    await waitForStamp(index);
+  }
+  checked('Each new roll earns a separate stamp', (await saved()).stamps.every(Boolean));
+
+  // Jingle Bells -> Your Strip -> Edit. Punch C4, C4, rest, E4, then four rests.
   await repeat('ok', 1);
   await repeat('up', 1);
   await repeat('ok', 1);
@@ -302,7 +324,7 @@ try {
 
   await run();
   assert.deepEqual(await saved(), persisted);
-  await until('all three stamped diamonds after relaunch', async () => stampLevels(await frame('back')) === '15,15,15');
+  await until('all six stamps after relaunch', async () => stampLevels(await frame('back')) === earnedStamps);
   const reopened = await capture('collection');
   checked('Relaunch shows the collected stamps on the opening roll',
     title(opening.back).equals(title(reopened.back)) && opening.front.equals(reopened.front));
@@ -321,14 +343,14 @@ try {
   assert.deepEqual(await saved(), persisted);
   await press('back');
   await verifyRun(true);
-  checks.push('Replaying the personal strip preserves the three classical stamps; second exit is clean');
+  checks.push('Replaying the personal strip preserves all six stamps; second exit is clean');
 
   const settingsPath = '/api/apps/settings?app_id=' + encodeURIComponent(id);
   const settings = await (await response(settingsPath)).json();
   assert.equal(settings.values.sound, true);
   await response(settingsPath, 'PUT', { version: settings.version, values: { ...settings.values, sound: false } });
   await run();
-  await until('the reopened muted roll', async () => stampLevels(await frame('back')) === '15,15,15');
+  await until('the reopened muted roll', async () => stampLevels(await frame('back')) === earnedStamps);
   await silent('up', 250);
   const muted = await capture('muted');
   checked('Disabling sound in native Setup preserves hand cranking',
@@ -339,7 +361,8 @@ try {
 
   if (process.env.SPINDLE_CAPTURE === '1') {
     const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'editor-front',
-      'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'editor-back', 'back-4': 'bow-back' };
+      'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front',
+      'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'editor-back', 'back-4': 'bow-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [dest, src] of Object.entries(captures)) {
       await copyFile(join(out, src + '.png'), join(root, 'screenshots', dest + '.png'));

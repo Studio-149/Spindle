@@ -1,7 +1,6 @@
 // Instrumental excerpts transcribed for a punched paper strip. A blank column
 // lets the previous tine decay. Numbers are MIDI pitches, shared with the sound assets.
 export type Note = number | null;
-export const CUSTOM_STRIP = 3;
 export const PITCHES: readonly Note[] = [null, 60, 62, 64, 67, 69];
 export const PITCH_NAMES = ['REST', 'C', 'D', 'E', 'G', 'A'];
 
@@ -39,8 +38,45 @@ export const ROLLS: readonly Roll[] = [
       76, 79, 84, null, 83, null, 81, null, 81, null, 79,
     ],
   },
+  {
+    name: 'Greensleeves', title: 'GREENSLEEVES', tempo: 165,
+    // Opening strain in A minor; blanks lengthen the sustained notes.
+    notes: [
+      69, 72, null, 74, 76, null, null, 77, 76, null, 74,
+      71, null, null, 67, 69, null, 71, 72, null, null, 69,
+      69, null, 68, 69, null, 71, 68, null, 64, 69,
+    ],
+  },
+  {
+    name: 'Frère Jacques', title: 'FRERE JACQUES', tempo: 155,
+    notes: [
+      72, null, 74, null, 76, null, 72, null,
+      72, null, 74, null, 76, null, 72, null,
+      76, null, 77, null, 79, null, null, null,
+      76, null, 77, null, 79, null, null, null,
+      79, 81, 79, 77, 76, null, 72, null,
+      79, 81, 79, 77, 76, null, 72, null,
+      72, null, 67, null, 72, null, null, null,
+      72, null, 67, null, 72,
+    ],
+  },
+  {
+    name: 'Jingle Bells', title: 'JINGLE BELLS', tempo: 145,
+    // Opening half of the traditional chorus, transposed to C.
+    notes: [
+      76, null, 76, null, 76, null, null, null,
+      76, null, 76, null, 76, null, null, null,
+      76, null, 79, null, 72, null, 74, null, 76, null, null, null,
+      77, null, 77, null, 77, null, 77, null,
+      77, null, 76, null, 76, null, 76, 76,
+      76, null, 74, null, 74, null, 76, null, 74, null, 79,
+    ],
+  },
   { name: 'Your Strip', title: 'YOUR STRIP', tempo: 310, notes: [] },
 ];
+
+// The editable roll follows the built-in collection and never earns a stamp.
+export const CUSTOM_STRIP = ROLLS.length - 1;
 
 export function notesFor(state: { strip: number; custom: readonly Note[] }): readonly Note[] {
   return state.strip === CUSTOM_STRIP ? state.custom : ROLLS[state.strip].notes;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add Greensleeves, Frère Jacques and Jingle Bells, bringing the library to six built-in rolls plus Your Strip.
+- Scroll through the expanded four-row picker. Each built-in roll has its own paper color and stamp.
+- Preserve all three original stamps, the personal tune and the sound setting on upgrade.
+
 ## 1.0.0
 
 - Play three classical excerpts with a hand-cranked paper roll, or use automatic playback.

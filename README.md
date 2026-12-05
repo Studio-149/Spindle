@@ -2,7 +2,7 @@
 
 A hand-cranked music box for BUSY Bar. Turn the wheel five clicks and you’ll hear the opening of *Für Elise*. Slow down between clicks to stretch the phrase. Turn back and the paper feeds through the brass rollers in reverse.
 
-Play one of three classical excerpts, or punch an eight-column tune and hand the Bar to someone else. Finish a strip and a clockwork bird bows. Each classical strip leaves its own stamp on the lid.
+Play one of six familiar melodies, or punch an eight-column tune and hand the Bar to someone else. Finish a strip and a clockwork bird bows. Each built-in strip leaves its own stamp on the lid.
 
 ![Both native displays after five turns of Für Elise. The strip is at 05/45.](docs/playing.png)
 
@@ -26,6 +26,9 @@ To compose, open the picker, select **Your Strip**, then choose **Edit**. For a 
 | *Für Elise* · Beethoven | 45 | The alternating E and D♯, especially when you reverse the wheel. |
 | *Ode to Joy* · Beethoven | 29 | A repeated note struck by two different turns. |
 | *Brahms’s Lullaby* · Brahms | 23 | The long gaps between opening phrases. |
+| *Greensleeves* · traditional | 32 | The lilting minor-key opening. |
+| *Frère Jacques* · traditional | 61 | The answering phrases and lower bell notes. |
+| *Jingle Bells* · James Pierpont | 55 | The three repeated notes at the start of the chorus. |
 | *Your Strip* | 8 | Your own pattern of five pitches and rests. |
 
 Studio 149 arranged the excerpts, drew the mechanism and synthesized the individual metal tines. The app plays offline. [Music and asset credits](docs/CREDITS.md)
@@ -57,4 +60,4 @@ npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 
 The smoke run starts an isolated emulator. It saves screenshots and a JSON report under `.busy-artifacts/`. Set `SPINDLE_EMULATOR_DIR` to reuse a checkout at the revision recorded in `scripts/setup.mjs`. The verification workflow also builds an installable artifact. [Native playtest](docs/PLAYTEST.md) · [Catalog submission packet](docs/SUBMISSION.md) · [GitHub Actions](https://github.com/Studio-149/Spindle/actions)
 
-Studio 149 · `dev.studio149.spindle` · 1.0.0 · [MIT license](LICENSE)
+Studio 149 · `dev.studio149.spindle` · 1.1.0 · [MIT license](LICENSE)

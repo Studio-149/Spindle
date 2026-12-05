@@ -9,7 +9,7 @@ type Panel = 'front' | 'back';
 // Packaged PNGs carry the engraved artwork. Only the moving punches, editor
 // cells and meter need pixel data from the interpreter during a performance.
 const CLEAR = '! XPM2\n1 1 1 1\n. c none\n.';
-const PAPER_EDGE = ['#a4774d', '#988054', '#777c6a', '#71998e'];
+const PAPER_EDGE = ['#a4774d', '#988054', '#777c6a', '#799264', '#687da0', '#98676b', '#71998e'];
 const PUNCH = [
   '. c none', 'i c #372821', 's c #467f79', 't c #c7ffea',
 ];
@@ -92,6 +92,20 @@ function meter(n: number, total: number): string {
   return xpm(rows, GRAYS);
 }
 
+function stampMarks(stamps: readonly boolean[]): string {
+  const shape = ['.....xx.', '....xx.x', 'x..xxx..', '.xxxx...', '..xx....', '..x.x...'];
+  const rows = sheet(30, 12);
+  for (let i = 0; i < stamps.length; i++) {
+    const x = (i % 3) * 11;
+    const y = Math.floor(i / 3) * 6;
+    for (let r = 0; r < shape.length; r++) {
+      stroke(rows, x, y + r, shape[r].replace(/x/g, stamps[i] ? 'w' : 'd'));
+    }
+    stroke(rows, x + 5, y + 1, stamps[i] ? 'h' : 'p');
+  }
+  return xpm(rows, GRAYS.concat('p c #666666'));
+}
+
 function editorCells(s: State): string {
   const rows = sheet(127,14);
   for (let i = 0; i < 8; i++) {
@@ -146,7 +160,6 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
   else if (editing) lid = 'editor';
 
   const n = s.step + 1;
-  const stamps = Number(s.stamps[0]) + 2 * Number(s.stamps[1]) + 4 * Number(s.stamps[2]);
   let hint = ' ';
   if (playing && !finale) hint = performanceHint(s);
   if (editing) hint = s.emptyHint ? 'Add a pitch with OK' : 'Start to listen';
@@ -155,7 +168,7 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
     text('hint', hint, 74, editing ? 65 : 44, true),
     text('count', playing ? (n < 10 ? '0' : '') + n + '/' + (notes.length < 10 ? '0' : '') + notes.length : ' ', 10, 62),
     bitmap('meter', playing ? meter(n, notes.length) : CLEAR, 'back', 37, 64, 1),
-    image('stamps', playing ? 'stamps-' + stamps : 'clear', 'back', 107, 64, 1),
+    bitmap('stamps', playing ? stampMarks(s.stamps) : CLEAR, 'back', 107, 64, 1),
     bitmap('cells', editing ? editorCells(s) : CLEAR, 'back', 10, 40, 1),
   ];
   return { front, back };

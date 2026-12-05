@@ -15,6 +15,9 @@ PAPERS = [
     ("#d5a46d", "#a4774d", "#efd2a0"),
     ("#d3b278", "#988054", "#f1daa4"),
     ("#b5b59b", "#777c6a", "#d9d6ad"),
+    ("#b1c48b", "#799264", "#e4e9b5"),
+    ("#a8b7d4", "#687da0", "#d8e4f6"),
+    ("#d5a5a2", "#98676b", "#f7d8cd"),
     ("#a6c9bb", "#71998e", "#d0e8cb"),
 ]
 FONT = dict(zip(
@@ -30,7 +33,8 @@ FONT = dict(zip(
      "111100110001110 011100111101111 111001010010010 111101111101111 "
      "111101111001110 001001010100100 000000111000000 000000000000010 "
      "010010000000000 000000000000000").split(), strict=True))
-TITLES = ["FÜR ELISE", "ODE TO JOY", "LULLABY", "YOUR STRIP"]
+TITLES = ["FÜR ELISE", "ODE TO JOY", "LULLABY", "GREENSLEEVES", "FRERE JACQUES", "JINGLE BELLS", "YOUR STRIP"]
+MENU_TITLES = [t if i != 2 else "BRAHMS' LULLABY" for i, t in enumerate(TITLES)]
 STANDING = [
     "..........gg....", ".........gllg...", "........gllklr..", "..g....gggggg...",
     "..lg..gccccg....", "...llgctttgg....", ".g..lgcttgg.....", "..gggggggg......",
@@ -41,7 +45,6 @@ BOWING = [
     ".g..ggccccggg...", "..gggctttggllg..", "....gcttggllklr.", ".....gggggggg...",
     "......ggg.......", "......a.a.......", ".....aa.aa......",
 ]
-STAMP = [".....xx.", "....xx.x", "x..xxx..", ".xxxx...", "..xx....", "..x.x..."]
 
 
 def gray(level):
@@ -168,21 +171,26 @@ def lids():
         diamond(im,135,33,gray(6))
         rail(im)
         png(im,f"lid-{i}")
-        im = plate("ROLL LIBRARY",f"0{i+1} / 04")
-        for j, item in enumerate(["FÜR ELISE","ODE TO JOY","BRAHMS' LULLABY","YOUR STRIP"]):
-            menu_row(im,item,22+10*j,i == j)
+        im = plate("ROLL LIBRARY", f"{i+1:02} / {len(TITLES):02}")
+        start = min(max(i - 1, 0), len(TITLES) - 4)
+        for j, item in enumerate(MENU_TITLES[start:start+4]):
+            menu_row(im, item, 22+10*j, i == start+j, width=108)
+        if start > 0:
+            label(im, "UP", 130, 23, 9)
+        if start + 4 < len(TITLES):
+            label(im, "DN", 130, 52, 9)
         rect(im,10,61,128,1,gray(3))
         label(im,"TURN CHOOSE  /  OK OPEN",74,67,11,center=True)
         png(im,f"picker-{i}")
     for i in range(2):
-        im = plate("ROLL 04","YOUR STRIP")
+        im = plate(f"ROLL {len(TITLES):02}","YOUR STRIP")
         label(im,"PERSONAL ROLL",74,21,13,1,True)
         menu_row(im,"PLAY THE STRIP",34,i == 0)
         menu_row(im,"EDIT THE EIGHT NOTES",48,i == 1)
         rect(im,10,61,128,1,gray(3))
         label(im,"TURN CHOOSE  /  OK OPEN",74,67,11,center=True)
         png(im,f"personal-{i}")
-    im = plate("ROLL 04","WORKSHOP")
+    im = plate(f"ROLL {len(TITLES):02}","WORKSHOP")
     label(im,"PUNCH A STRIP",74,23,14,2,True)
     label(im,"TURN MOVE  /  OK PITCH",74,59,10,center=True)
     png(im,"editor")
@@ -202,16 +210,6 @@ def lids():
         label(im,"ROLL COMPLETE",73,43,11)
         rail(im)
         png(im,f"finale-{pose}")
-    for mask in range(8):
-        im = Image.new("RGB",(30,6),gray(1))
-        for j in range(3):
-            on = mask & (1 << j)
-            for y,row in enumerate(STAMP):
-                for x,ch in enumerate(row):
-                    if ch == "x":
-                        im.putpixel((x+j*11,y),gray(11 if on else 4))
-            im.putpixel((5+j*11,1),gray(15 if on else 6))
-        png(im,f"stamps-{mask}")
 
 
 def icons():
