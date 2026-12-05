@@ -1,7 +1,7 @@
 {
   "name": "dev.studio149.spindle",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "Turn the wheel to play a miniature mechanical music box.",
   "author": "Studio 149",
   "license": "MIT",

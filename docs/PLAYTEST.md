@@ -28,13 +28,11 @@ npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 
 The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The 21 focused tests cover the transport and single-voice audio queue. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
 
-## 1.1.0 expanded roll library
+## 1.0.0 catalog candidate with six rolls
 
-Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a 1.0.0 save unlocks the existing three stamps in place without touching the personal tune. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
+Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a save from the three-roll preview restores the existing three stamps in place without touching the personal tune. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
 
-## 1.0.0 release candidate
-
-The release carries forward the 0.1.1 crank, visuals, melodies and save format unchanged. The catalog screenshots were captured from the 1.0.0 build in the official emulator. No physical-sound claim is made.
+The six-roll catalog candidate uses the same transport, sound queue, and save key as the prior playtest build. The catalog screenshots were captured in the official emulator. No physical-sound claim is made.
 
 ## 0.1.1 crank response
 

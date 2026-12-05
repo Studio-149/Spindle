@@ -60,4 +60,4 @@ npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 
 The smoke run starts an isolated emulator. It saves screenshots and a JSON report under `.busy-artifacts/`. Set `SPINDLE_EMULATOR_DIR` to reuse a checkout at the revision recorded in `scripts/setup.mjs`. The verification workflow also builds an installable artifact. [Native playtest](docs/PLAYTEST.md) · [Catalog submission packet](docs/SUBMISSION.md) · [GitHub Actions](https://github.com/Studio-149/Spindle/actions)
 
-Studio 149 · `dev.studio149.spindle` · 1.1.0 · [MIT license](LICENSE)
+Studio 149 · `dev.studio149.spindle` · 1.0.0 · [MIT license](LICENSE)
