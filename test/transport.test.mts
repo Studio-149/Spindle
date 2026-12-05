@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync } from 'node:fs';
-import { CUSTOM_STRIP, PITCHES, ROLLS, notesFor } from '../src/music.ts';
-import { FINALE_MS, createState, handleInput, serialize, tick } from '../src/transport.ts';
+import { ROLLS } from '../src/music.ts';
+import { AUTO_LEAD_MS, FINALE_MS, createState, handleInput, serialize, tick } from '../src/transport.ts';
 import type { State } from '../src/transport.ts';
 
 function pick(s: State, strip: number) {
@@ -12,15 +12,10 @@ function pick(s: State, strip: number) {
   handleInput(s, 'ok', 15);
 }
 
-function edit(s: State) {
-  pick(s, CUSTOM_STRIP);
-  handleInput(s, 'cw', 20);
-  handleInput(s, 'ok', 25);
-  assert.equal(s.mode, 'edit');
-}
-
-test('the three paper rolls retain their original lengths and opening phrases', () => {
-  assert.deepEqual(ROLLS.slice(0, 3).map(r => r.notes.length), [45, 29, 23]);
+test('all six rolls are longer and retain their opening phrases', () => {
+  assert.equal(ROLLS.length, 6);
+  assert.deepEqual(ROLLS.map(r => r.notes.length), [92, 128, 101, 89, 128, 114]);
+  assert.ok(ROLLS.every(r => r.notes[0] !== null && r.notes.length * r.tempo > 14000));
   assert.deepEqual(ROLLS[0].notes.slice(0, 5), [76, 75, 76, 75, 76]);
   assert.deepEqual(ROLLS[1].notes.slice(0, 8), [76, null, 76, null, 77, null, 79, null]);
   assert.deepEqual(ROLLS[2].notes.slice(0, 6), [76, 76, 79, null, null, null]);
@@ -57,8 +52,9 @@ test('batched wheel input advances all detents but exposes only the last column 
 });
 
 test('a fast turn across the join earns one stamp and matches individual detents in either direction', () => {
-  for (const start of [0, 1, 43, 44, 45]) {
-    for (const distance of [1, 3, 45, 91]) {
+  const n = ROLLS[0].notes.length;
+  for (const start of [0, 1, n - 2, n - 1, n]) {
+    for (const distance of [1, 3, n, n * 2 + 1]) {
       for (const key of ['cw', 'ccw'] as const) {
         const batch = createState(), single = createState();
         for (const s of [batch, single]) handleInput(s, 'cw', 0, start);
@@ -75,34 +71,74 @@ test('a fast turn across the join earns one stamp and matches individual detents
   }
 });
 
-test('auto starts on a pluck, plays at the roll tempo, pauses, and yields to a wheel detent', () => {
+test('auto waits 750 ms at the start, then plays at tempo without catch-up bursts', () => {
   const s = createState();
   const start = handleInput(s, 'start', 100);
-  assert.equal(start.note, 76);
+  assert.equal(start.changed, true);
+  assert.equal(start.moved, false);
+  assert.equal(start.note, null);
+  assert.equal(s.step, -1);
   assert.equal(s.auto, true);
-  assert.equal(s.due, 280);
-  assert.equal(tick(s, 279).changed, false);
-  assert.equal(tick(s, 280).note, 75);
-  assert.equal(tick(s, 1000).note, 76);
+  assert.equal(s.due, 850);
+  assert.equal(tick(s, 849).changed, false);
+  assert.equal(tick(s, 850).note, 76);
+  assert.equal(tick(s, 1029).changed, false);
+  assert.equal(tick(s, 1030).note, 75);
+  assert.equal(tick(s, 2000).note, 76);
   assert.equal(s.step, 2);
-  assert.equal(s.due, 1180);
-  assert.equal(handleInput(s, 'ccw', 1050).note, 75);
+  assert.equal(s.due, 2180);
+  assert.equal(handleInput(s, 'ccw', 2050).note, 75);
   assert.equal(s.auto, false);
-  assert.equal(tick(s, 2000).changed, false);
-  assert.equal(handleInput(s, 'start', 2100).note, 76);
-  assert.equal(handleInput(s, 'start', 2101).silence, true);
+  assert.equal(tick(s, 3000).changed, false);
+  assert.equal(handleInput(s, 'start', 3100).note, 76);
+  assert.equal(handleInput(s, 'start', 3101).silence, true);
   assert.equal(s.auto, false);
   assert.equal(s.due, 0);
 });
 
+test('a late timer corrects gentle drift but never compresses the following note to a burst', () => {
+  const s = createState();
+  handleInput(s, 'start', 100);
+  assert.equal(tick(s, 880).note, 76);
+  assert.equal(s.due, 1030);
+  assert.equal(tick(s, 1100).note, 75);
+  assert.equal(s.due, 1235);
+  assert.equal(tick(s, 1600).note, 76);
+  assert.equal(s.due, 1780);
+});
+
+test('the pause button, wheel takeover, picker and Back cancel the lead-in', () => {
+  for (const key of ['start', 'cw', 'ccw', 'ok', 'back'] as const) {
+    const s = createState();
+    handleInput(s, 'start', 100);
+    const e = handleInput(s, key, 300);
+    assert.equal(e.note, key === 'cw' ? 76 : null);
+    assert.equal(s.auto, false);
+    assert.equal(tick(s, 1000).moved, false);
+  }
+});
+
+test('replaying a roll in auto gets a fresh lead-in, unlike hand cranking', () => {
+  const s = createState();
+  handleInput(s, 'cw', 10, ROLLS[0].notes.length);
+  assert.equal(s.stamps[0], true);
+  assert.equal(handleInput(s, 'start', 20).moved, false);
+  assert.equal(s.step, -1);
+  assert.equal(tick(s, 20 + AUTO_LEAD_MS).note, 76);
+});
+
 test('each classical completion awards its own stamp, bows for three seconds, and replays', () => {
   const s = createState();
-  for (let strip = 0; strip < CUSTOM_STRIP; strip++) {
+  for (let strip = 0; strip < ROLLS.length; strip++) {
     pick(s, strip);
     const roll = ROLLS[strip];
     handleInput(s, 'start', 100);
     let final;
-    for (let i = 1; i < roll.notes.length; i++) final = tick(s, 100 + roll.tempo * i);
+    for (let i = 0; i < roll.notes.length; i++) {
+      final = tick(s, 100 + AUTO_LEAD_MS + roll.tempo * i);
+      assert.equal(final.note, roll.notes[i]);
+      assert.equal(s.step, i);
+    }
     assert.equal(final?.save, true);
     assert.equal(s.auto, false);
     const finished = s.finaleAt;
@@ -120,92 +156,20 @@ test('each classical completion awards its own stamp, bows for three seconds, an
 
 test('the picker wraps, Back preserves the old position, and a confirmed roll starts before its first hole', () => {
   const s = createState();
-  handleInput(s, 'start', 0);
-  assert.equal(handleInput(s, 'ok', 1).silence, true);
+  handleInput(s, 'cw', 0);
+  handleInput(s, 'start', 1);
+  assert.equal(handleInput(s, 'ok', 2).silence, true);
   assert.equal(s.mode, 'picker');
   assert.equal(s.auto, false);
-  handleInput(s, 'ccw', 2);
-  assert.equal(s.picker, CUSTOM_STRIP);
-  handleInput(s, 'back', 3);
+  handleInput(s, 'ccw', 3);
+  assert.equal(s.picker, ROLLS.length - 1);
+  handleInput(s, 'back', 4);
   assert.equal(s.mode, 'play');
-  assert.equal(s.step, 0);
+  assert.equal(s.step, 1);
   pick(s, 2);
   assert.equal(s.strip, 2);
   assert.equal(s.step, -1);
   assert.equal(handleInput(s, 'back', 30).exit, true);
-});
-
-test('the personal roll supports all five pitches and rests, wraps its cursor, and saves only completed edits', () => {
-  const s = createState();
-  edit(s);
-  for (const expected of [...PITCHES.slice(1), null]) {
-    const e = handleInput(s, 'ok', 30);
-    assert.equal(s.custom[0], expected);
-    assert.equal(e.note, expected);
-    assert.equal(e.silence, expected === null);
-    assert.equal(e.save, true);
-  }
-  assert.equal(handleInput(s, 'ccw', 31).save, false);
-  assert.equal(s.cell, 7);
-  handleInput(s, 'ok', 32);
-  handleInput(s, 'cw', 33);
-  assert.equal(s.cell, 0);
-  handleInput(s, 'ok', 34);
-  const relaunched = createState(serialize(s));
-  assert.deepEqual(relaunched.custom, [60,null,null,null,null,null,null,60]);
-  assert.equal(relaunched.mode, 'play');
-  assert.equal(relaunched.strip, 0);
-  assert.equal(notesFor(s), s.custom);
-});
-
-test('Start auditions from column one, bows without a stamp, then returns to the selected edit cell', () => {
-  const s = createState();
-  edit(s);
-  handleInput(s, 'cw', 26, 3);
-  handleInput(s, 'ok', 27);
-  const preview = handleInput(s, 'start', 35);
-  assert.equal(s.audition, true);
-  assert.equal(s.step, 0);
-  assert.equal(preview.moved, true);
-  assert.equal(preview.note, null);
-  assert.equal(s.due, 35 + ROLLS[CUSTOM_STRIP].tempo);
-  for (let i = 1; i < 8; i++) {
-    const e = tick(s, s.due);
-    assert.equal(e.note, i === 3 ? 60 : null);
-    assert.equal(e.save, false);
-  }
-  assert.deepEqual(s.stamps, [false, false, false, false, false, false]);
-  assert.equal(s.auto, false);
-  tick(s, s.finaleAt + FINALE_MS);
-  assert.equal(s.mode, 'edit');
-  assert.equal(s.audition, false);
-  assert.equal(s.cell, 3);
-  handleInput(s, 'start', 10000);
-  assert.equal(handleInput(s, 'back', 10001).exit, false);
-  assert.equal(s.mode, 'edit');
-  handleInput(s, 'back', 10002);
-  assert.equal(s.mode, 'personal');
-  assert.equal(s.personalAction, 1);
-  handleInput(s, 'back', 10003);
-  assert.equal(s.mode, 'picker');
-});
-
-test('an empty personal roll offers a hint and never starts a silent performance', () => {
-  const s = createState();
-  pick(s, CUSTOM_STRIP);
-  handleInput(s, 'ok', 16);
-  assert.equal(s.mode, 'play');
-  assert.equal(handleInput(s, 'cw', 30).moved, false);
-  assert.equal(s.emptyHint, true);
-  assert.equal(handleInput(s, 'start', 31).moved, false);
-  assert.equal(s.auto, false);
-  assert.equal(s.step, -1);
-  edit(s);
-  assert.equal(handleInput(s, 'start', 32).changed, true);
-  assert.equal(s.mode, 'edit');
-  assert.equal(s.emptyHint, true);
-  handleInput(s, 'ok', 33);
-  assert.equal(s.emptyHint, false);
 });
 
 test('local state is bounded, versioned, and recovers valid fields independently', () => {
@@ -235,7 +199,7 @@ test('all three new rolls play distinct opening phrases using only packaged tine
     [72, null, 74, null, 76],
     [76, null, 76, null, 76],
   ];
-  for (const roll of ROLLS.slice(0, CUSTOM_STRIP)) {
+  for (const roll of ROLLS) {
     for (const pitch of new Set(roll.notes)) {
       if (pitch !== null) assert.ok(existsSync(new URL('../src/resources/sounds/tine-' + pitch + '.snd', import.meta.url)), roll.name);
     }

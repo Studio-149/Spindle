@@ -1,25 +1,19 @@
 import type { device } from '@shared/device';
-import { CUSTOM_STRIP, notesFor, type Note } from './music.ts';
+import { PITCH_RANGES, ROLLS, type Note } from './music.ts';
 import { FINALE_MS, type State } from './transport.ts';
 
 type Elements = Parameters<typeof device.DisplayDraw>[0]['elements'];
 type Element = Elements[number];
 type Panel = 'front' | 'back';
 
-// Packaged PNGs carry the engraved artwork. Only the moving punches, editor
-// cells and meter need pixel data from the interpreter during a performance.
+// Packaged PNGs carry the engraving. Only the moving punches and progress
+// need pixel data from the interpreter during a performance.
 const CLEAR = '! XPM2\n1 1 1 1\n. c none\n.';
-const PAPER_EDGE = ['#a4774d', '#988054', '#777c6a', '#799264', '#687da0', '#98676b', '#71998e'];
+const PAPER_EDGE = ['#a4774d', '#988054', '#777c6a', '#799264', '#687da0', '#98676b'];
 const PUNCH = [
   '. c none', 'i c #372821', 's c #467f79', 't c #c7ffea',
 ];
 const GRAYS = ['. c none', 'd c #444444', 'w c #dddddd', 'h c #ffffff', 'b c #111111'];
-const PITCH_GLYPHS: Record<number, string> = {
-  0:  '000000111000000', // blank column
-  60: '011100100100011', 62: '110101101101110', 64: '111100110100111',
-  67: '011100101101011', 69: '010101111101101',
-};
-
 function image(id: string, name: string, display: Panel, x: number, y: number, z: number): Element {
   return { id, type: 'image', display, x, y, z_index: z, path: 'images/' + name + '.png' };
 }
@@ -52,20 +46,15 @@ function xpm(rows: string[], colors: string[]): string {
 function punches(notes: readonly Note[], cursor: number, strip: number, struck: boolean): string {
   // Local coordinates (0, 0) start at panel pixel (4, 2).
   const rows = sheet(64, 11);
-  let low = 128, high = 0;
-  for (const note of notes) {
-    if (note !== null) {
-      low = Math.min(note, low);
-      high = Math.max(note, high);
-    }
-  }
+  const { low, high } = PITCH_RANGES[strip];
   for (let i = Math.max(0, cursor - 3); i < notes.length && i <= cursor + 6; i++) {
     const note = notes[i];
     if (note === null) continue;
     const x = 25 + (i - cursor) * 6;
-    // Round toward the bass so the opening E / D-sharp alternation punches
-    // two distinct lanes even on a roll spanning more than an octave.
-    const y = 3 + Math.ceil(5 * (high - note) / Math.max(1, high - low));
+    // Keep neighboring E and D-sharp visibly separate on the opening roll.
+    // The highest F in its answer stays at the upper edge of the paper.
+    const top = strip === 0 ? 76 : high;
+    const y = 3 + Math.ceil(5 * Math.max(0, top - note) / Math.max(1, top - low));
     const active = struck && i === cursor;
     stroke(rows, x, y, active ? 'tts' : 'iii');
     stroke(rows, x, y + 1, active ? 'sss' : 'iii');
@@ -106,42 +95,19 @@ function stampMarks(stamps: readonly boolean[]): string {
   return xpm(rows, GRAYS.concat('p c #666666'));
 }
 
-function editorCells(s: State): string {
-  const rows = sheet(127,14);
-  for (let i = 0; i < 8; i++) {
-    const x = i * 16;
-    const active = s.cell === i;
-    const edge = active ? 'w' : 'd';
-    const bar = edge.repeat(13);
-    stroke(rows, x+1, 0, bar);
-    stroke(rows, x+1, 13, bar);
-    const inner = active ? 'w'.repeat(15) : 'd' + '.'.repeat(13) + 'd';
-    for (let y = 1; y < 13; y++) stroke(rows,x,y,inner);
-    const glyph = PITCH_GLYPHS[s.custom[i] ?? 0];
-    for (let bit = 0; bit < glyph.length; bit++) {
-      if (glyph[bit] === '1') stroke(rows,x + 5 + bit % 3,4 + Math.floor(bit / 3),active ? 'b' : 'w');
-    }
-    if (active) stroke(rows,x+5,10,'bbbbb');
-  }
-  return xpm(rows, GRAYS);
-}
-
 function performanceHint(s: State): string {
-  if (s.emptyHint) return 'Empty: OK > Your Strip > Edit';
-  if (s.audition) return 'Listening / Back to edit';
-  if (s.auto) return 'Auto / Start to pause';
+  if (s.auto) return s.step < 0 ? 'Ready / Start to cancel' : 'Auto / Start to pause';
   return s.step < 0 ? 'Turn to crank / OK rolls' : 'Start auto / OK rolls';
 }
 
 /** Complete, idempotent snapshots. The caller can batch both panels in one RPC. */
 export function renderDisplay(s: State, now: number): { front: Elements; back: Elements } {
   const playing = s.mode === 'play';
-  const editing = s.mode === 'edit';
-  const strip = s.mode === 'picker' ? s.picker : s.mode === 'personal' ? CUSTOM_STRIP : s.strip;
-  const notes = notesFor({ strip, custom: s.custom });
-  const cursor = editing ? s.cell : playing ? s.step : -1;
+  const strip = s.mode === 'picker' ? s.picker : s.strip;
+  const notes = ROLLS[strip].notes;
+  const cursor = playing ? s.step : -1;
   const strikeAge = now - s.lastMove;
-  const struck = (playing || editing) && s.lastMove >= 0 && strikeAge >= 0 && strikeAge < 155 &&
+  const struck = playing && s.lastMove >= 0 && strikeAge >= 0 && strikeAge < 155 &&
     cursor >= 0 && notes[cursor] !== null;
 
   const age = s.finaleAt < 0 ? -1 : now - s.finaleAt;
@@ -151,26 +117,22 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
   const front: Elements = [
     image('spool', (browsing ? 'roll-card-' : 'spool-') + strip, 'front', 0, 0, 0),
     bitmap('punches', browsing ? CLEAR : punches(notes, cursor, strip, struck), 'front', 4, 2, 1),
-    image('bird', finale ? 'bird-' + pose : 'clear', 'front', 47, 0, 2),
+    image('bird', finale ? 'bird-' + pose : playing && s.auto && s.step < 0 ? 'ready' : 'clear', 'front', 47, 0, 2),
   ];
 
   let lid = 'lid-' + strip;
   if (finale) lid = 'finale-' + pose;
   else if (s.mode === 'picker') lid = 'picker-' + s.picker;
-  else if (s.mode === 'personal') lid = 'personal-' + s.personalAction;
-  else if (editing) lid = 'editor';
 
   const n = s.step + 1;
   let hint = ' ';
   if (playing && !finale) hint = performanceHint(s);
-  if (editing) hint = s.emptyHint ? 'Add a pitch with OK' : 'Start to listen';
   const back: Elements = [
     image('lid', lid, 'back', 0, 0, 0),
-    text('hint', hint, 74, editing ? 65 : 44, true),
+    text('hint', hint, 74, 44, true),
     text('count', playing ? (n < 10 ? '0' : '') + n + '/' + (notes.length < 10 ? '0' : '') + notes.length : ' ', 10, 62),
-    bitmap('meter', playing ? meter(n, notes.length) : CLEAR, 'back', 37, 64, 1),
+    bitmap('meter', playing ? meter(n, notes.length) : CLEAR, 'back', 45, 64, 1),
     bitmap('stamps', playing ? stampMarks(s.stamps) : CLEAR, 'back', 107, 64, 1),
-    bitmap('cells', editing ? editorCells(s) : CLEAR, 'back', 10, 40, 1),
   ];
   return { front, back };
 }

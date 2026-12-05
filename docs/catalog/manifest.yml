@@ -4,24 +4,24 @@ sourcecode:
     origin: https://github.com/Studio-149/Spindle.git
     commit_sha: fd70f972b70ef4cd9778435e1c48d071333a6b67
 category: music
-short_description: "A hand-cranked music box. Turn the wheel to play a paper roll, or punch your own tune."
+short_description: "A hand-cranked music box. Turn the wheel to play six paper rolls, or let the music box play itself."
 description: |
   Turn the BUSY Bar wheel to feed a punched paper strip through a tiny brass music box.
   Your hand sets the pace. Turn backwards to retrace a phrase, or press Start to let the roll play itself.
 
   Play Für Elise, Ode to Joy, Brahms’s Lullaby, Greensleeves, Frère Jacques and Jingle Bells. Finish a built-in strip
-  to collect its stamp and see the clockwork bird bow. In Your Strip, punch notes or rests into
-  eight columns, then audition the tune. Spindle saves your tune and stamps on the Bar.
+  to collect its stamp and see the clockwork bird bow. A short READY cue gives you time to catch
+  the first note in automatic playback. Spindle saves the stamps on the Bar.
 
   Spindle works offline. You can turn the sound off in the app’s settings.
 controls:
-  start: Start or pause automatic playback. In the editor, preview your tune.
-  encoder: Turn to feed the roll forward or backward. In a menu, choose an item. In the editor, choose a column.
-  ok: Press the wheel to open the strip picker or confirm a choice. In the editor, change the note or rest.
-  back: Go back through menus or stop a preview. On the playing screen, exit Spindle.
+  start: Start or pause automatic playback.
+  encoder: Turn to feed the roll forward or backward. In a menu, choose an item.
+  ok: Press the wheel to open the strip picker or confirm a choice.
+  back: Return from the picker without switching. On the playing screen, exit Spindle.
 changelog: |
-  First catalog release. Crank six rolls, collect their stamps, or punch and save
-  your own eight-column tune. Reverse with the wheel or start automatic playback.
+  First catalog release. Crank six extended rolls, collect their stamps, and see the clockwork bird bow.
+  Reverse with the wheel or start automatic playback with a short lead-in.
 screenshots:
   - screenshots/front-1.png
   - screenshots/front-2.png

@@ -9,8 +9,8 @@ In **Apps → Spindle**, highlight the on-screen **Start** and press the wheel. 
 | Spin several clicks, stop abruptly, then reverse by one. | The paper ends at the correct column. The last pluck can ring. Listen for any extra attacks after your hand stops. |
 | Start auto-play, pause, then start again and turn the wheel in the opposite direction. | Pause quiets the sound. A manual turn takes over at the current paper position. |
 | Finish *Für Elise* and keep the wheel still. | A bird rises and bows. The first stamp stays after leaving and reopening the app. |
-| In **Your Strip → Edit**, punch C, C, rest, E. Press Start to audition it. | Both Cs get their own attack, the blank lets the tine ring, and Back during the audition returns to editing. |
-| Hand the Bar to someone who has not seen it. | Can they play a phrase, discover the picker and leave a tune for the next person? |
+| Start an untouched roll with the physical Start button. | A READY cue appears on the front for 750 ms. Press Start again to cancel, or turn the wheel to play immediately. |
+| Hand the Bar to someone who has not seen it. | Can they find a different song and tell when it is loaded? |
 
 Record the Bar firmware, volume, first-note response, fast-turn response and anything hard to discover. Physical wheel feel and small-speaker sound are open playtest items.
 
@@ -34,7 +34,7 @@ Pressing the wheel from playback now shows a titled roll card on the front and t
 
 Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a save from the three-roll preview restores the existing three stamps in place without touching the personal tune. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
 
-The six-roll catalog candidate uses the same transport, sound queue, and save key as the prior playtest build. The catalog screenshots were captured in the official emulator. No physical-sound claim is made.
+The current candidate extends all six rolls, adds a visible 750 ms READY cue before a fresh automatic run, and removes the old personal-roll editor. Existing personal notes remain in the save for compatibility. The native run plays every extended roll at its normal tempo and compares the complete audible note sequence, lead-in and inter-note timing; hand cranking still has no lead-in.
 
 ## 0.1.1 crank response
 
@@ -52,8 +52,8 @@ The package used for this playtest has SHA-256 `2d4c7705311f8c4af6df9b4a1283a67b
 
 ## Display captures
 
-| Play the roll | Browse the rolls | Punch a personal strip | Finish a roll |
+| Play the roll | Browse the rolls | Collected stamps | Finish a roll |
 | --- | --- | --- | --- |
-| ![Für Elise opening](../screenshots/back-1.png) | ![Strip picker](../screenshots/back-2.png) | ![Eight-cell editor](../screenshots/back-3.png) | ![Clockwork bird bow](../screenshots/back-4.png) |
+| ![Für Elise opening](../screenshots/back-1.png) | ![Roll Library](../screenshots/back-2.png) | ![Six earned stamps](../screenshots/back-3.png) | ![Clockwork bird bow](../screenshots/back-4.png) |
 
 The native front is 72×16 RGB. The rear is 160×80 grayscale and includes the firmware status strip. [Front and rear captures](../screenshots)

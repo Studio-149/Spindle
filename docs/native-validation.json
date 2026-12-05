@@ -1,0 +1,98 @@
+{
+  "id": "dev.studio149.spindle",
+  "version": "1.0.0",
+  "firmware": "1.5.1",
+  "api": "27.16.0",
+  "emulator": "dc97750700d5a8921d7b34a598b786bbd9381139",
+  "checks": [
+    "Stock firmware exposes the pinned API",
+    "Both displays render on launch",
+    "Launch and reverse at the beginning are silent",
+    "Five hand turns send E5, D♯5, E5, D♯5, E5 to native audio",
+    "The front paper and rear position advance",
+    "Reverse replays the previous pitch and two paper rests start no new audio",
+    "Start pauses auto-play and turning the wheel takes control back",
+    "The strip picker has its own rear panel",
+    "Opening Roll Library replaces the paper with a title card on the front",
+    "Turning in Roll Library changes the front title card and reverses cleanly",
+    "Finishing Für Elise earns just its stamp and reveals the bow",
+    "One more turn after the finale restarts the roll",
+    "A rapid spin advances every column and leaves no queued plucks after stopping",
+    "A steady five-click crank plays every pitched column in order",
+    "Reversal plays the previous column with no extra forward note",
+    "All six extended rolls play every note at tempo, with a visible lead-in and a clean finish",
+    "Cancelling the lead-in prevents the first pluck",
+    "All six rolls earn one independent stamp",
+    "The front picker wraps directly across the six songs",
+    "Back closes the picker and exits cleanly",
+    "Relaunch shows the collected stamps on the opening roll",
+    "Disabling sound in native Setup preserves hand cranking",
+    "Muted launch exits cleanly"
+  ],
+  "passed": true,
+  "archive": {
+    "bytes": 1278326,
+    "sha256": "025cb4665cf9884f769fb0c9e103da82df2eb49cb239e0c4b9a4e565a793e0b8"
+  },
+  "firstPluck": {
+    "bytes": 74970,
+    "sha256": "335105f9c5fb4862652a03c2b3f4b26f4ba922491edfba9076fe2a2fd392e6f5",
+    "peak": 22232
+  },
+  "autoplayTimings": [
+    {
+      "name": "Für Elise",
+      "columns": 92,
+      "notes": 71,
+      "leadMs": 759,
+      "firstToLastMs": 15842,
+      "p95IntervalErrorMs": 5,
+      "maxIntervalErrorMs": 6
+    },
+    {
+      "name": "Ode to Joy",
+      "columns": 128,
+      "notes": 62,
+      "leadMs": 760,
+      "firstToLastMs": 23808,
+      "p95IntervalErrorMs": 3,
+      "maxIntervalErrorMs": 5
+    },
+    {
+      "name": "Brahms’s Lullaby",
+      "columns": 101,
+      "notes": 54,
+      "leadMs": 793,
+      "firstToLastMs": 20176,
+      "p95IntervalErrorMs": 4,
+      "maxIntervalErrorMs": 6
+    },
+    {
+      "name": "Greensleeves",
+      "columns": 89,
+      "notes": 51,
+      "leadMs": 786,
+      "firstToLastMs": 14193,
+      "p95IntervalErrorMs": 4,
+      "maxIntervalErrorMs": 4
+    },
+    {
+      "name": "Frère Jacques",
+      "columns": 128,
+      "notes": 64,
+      "leadMs": 764,
+      "firstToLastMs": 19223,
+      "p95IntervalErrorMs": 4,
+      "maxIntervalErrorMs": 9
+    },
+    {
+      "name": "Jingle Bells",
+      "columns": 114,
+      "notes": 51,
+      "leadMs": 791,
+      "firstToLastMs": 15953,
+      "p95IntervalErrorMs": 3,
+      "maxIntervalErrorMs": 5
+    }
+  ]
+}

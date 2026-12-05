@@ -6,7 +6,7 @@ from struct import pack
 
 RATE = 44100
 SAMPLES = round(0.85 * RATE)
-PITCHES = (60, 62, 64, 67, 68, 69, 71, 72, 74, 75, 76, 77, 79, 81, 83, 84)
+PITCHES = (55, 60, 62, 64, 65, 67, 68, 69, 71, 72, 74, 75, 76, 77, 79, 81, 83, 84)
 PARTIALS = ((1.0, .73, .36), (2.01, .15, .20), (3.99, .085, .095), (6.12, .035, .042))
 OUTPUT = Path(__file__).resolve().parents[1] / 'src/resources/sounds'
 

@@ -16,7 +16,7 @@ const { SCREENS, encodeScreenPng } = await tool('capture/png.mjs');
 const { checkCatalogPng } = await tool('capture/catalog-png.mjs');
 const { barLog } = await tool('cli/system.mjs');
 const { runOutcome } = await tool('cli/app-log.mjs');
-const { ROLLS, CUSTOM_STRIP } = await import('../src/music.ts');
+const { ROLLS } = await import('../src/music.ts');
 const { id, version } = JSON.parse(await readFile(join(root, 'src/appmeta/manifest.json')));
 const out = join(root, '.busy-artifacts');
 await mkdir(out, { recursive: true });
@@ -71,7 +71,7 @@ function rearRegion(frame, x, y, width, height) {
 const rearArt = frame => rearRegion(frame, 0, 0, 148, 80);
 // The old three stamps stay in the top row; the new three are below.
 function stampLevels(frame) {
-  return Array.from({ length: CUSTOM_STRIP }, (_, i) => {
+  return Array.from({ length: ROLLS.length }, (_, i) => {
     const x = 112 + (i % 3) * 11;
     const y = 65 + Math.floor(i / 3) * 6;
     return (frame[y * 80 + (x >> 1)] >> (4 * (x % 2))) & 15;
@@ -104,18 +104,19 @@ async function logs() {
   assert.ok(log.lines, log.failed);
   return log.lines;
 }
-async function pitches() {
+async function plucks() {
   const result = [];
   for (const line of await logs()) {
     if (line.text.includes('Audio: failed to open')) throw Error(line.text);
     if (line.text.startsWith('Audio: ') && line.text.includes('/' + id + '/')) {
       const note = line.text.match(/\/sounds\/tine-(\d+)\.snd, /);
       assert.ok(note, line.text);
-      result.push(Number(note[1]));
+      result.push({ pitch: Number(note[1]), time: line.time });
     }
   }
   return result;
 }
+const pitches = async () => (await plucks()).map(e => e.pitch);
 async function run() {
   launchedAt = Date.now();
   await cli('app', 'run', id, '--addr', new URL(server.url).host);
@@ -137,7 +138,7 @@ async function saved() {
   return JSON.parse(record.data?.['spindle.v1'] ?? 'null');
 }
 async function waitForStamp(index) {
-  await until('classical stamp ' + (index + 1), async () => (await saved())?.stamps[index] === true, 15000);
+  await until('classical stamp ' + (index + 1), async () => (await saved())?.stamps[index] === true, 40000);
 }
 async function played(key, expected) {
   const count = (await pitches()).length;
@@ -240,7 +241,7 @@ try {
   checked('Turning in Roll Library changes the front title card and reverses cleanly',
     !nextCard.equals(picker.front) && (await frame('front')).equals(picker.front));
   await repeat('ok', 1);
-  await repeat('up', 45);
+  await repeat('up', ROLLS[0].notes.length);
   await waitForStamp(0);
   // The clockwork bird leans forward between 700 and 1400 ms.
   await delay(850);
@@ -250,10 +251,10 @@ try {
   await played('up', 76);
   checks.push('One more turn after the finale restarts the roll');
   // Send four wheel clicks at transport speed. The numeric counter must reach
-  // the same 05/45 printed by the slow pass, with no trail of delayed plucks.
+  // the same 05/92 printed by the slow pass, with no trail of delayed plucks.
   for (let n = 0; n < 4; n++) await press('up');
-  const counter = frame => rearRegion(frame, 8, 60, 26, 14);
-  await until('the fast spin to reach 05/45', async () => counter(await frame('back')).equals(counter(playing.back)));
+  const counter = frame => rearRegion(frame, 8, 60, 36, 14);
+  await until('the fast spin to reach 05/92', async () => counter(await frame('back')).equals(counter(playing.back)));
   await delay(160);
   const atRest = await pitches();
   await delay(650);
@@ -271,62 +272,71 @@ try {
   await played('down', 75);
   await delay(155);
   checked('Reversal plays the previous column with no extra forward note', (await pitches()).length === ahead + 6);
-  for (const index of [1,2]) {
+  // Play all six rolls at their real tempo, not accelerated wall time. Compare
+  // every audible note and interval, including repeated pitches and rest gaps.
+  const timings = report.autoplayTimings = [];
+  for (const [index, roll] of ROLLS.entries()) {
     await repeat('ok', 1);
-    await repeat('up', 1);
+    if (index) await repeat('up', 1);
+    if (index === ROLLS.length - 1) await capture('expanded-picker');
     await repeat('ok', 1);
-    await repeat('start', 1);
+    const before = await frame('front');
+    const start = Date.now();
+    await press('start');
+    await until('Ready cue on the front', async () => !(await frame('front')).equals(before), 550);
+    if (index === 0) await capture('ready');
+    await until('the first pluck after Ready', async () => (await plucks()).some(e => e.time >= start), 2000);
+    if (index > 2) await capture(['greensleeves','frere-jacques','jingle-bells'][index-3]);
+    const expected = roll.notes.flatMap((pitch, column) => pitch === null ? [] : [{ pitch, column }]);
+    // The old first-roll stamp is already set from manual cranking. Use the
+    // complete pitch sequence plus the final held columns, not that stamp, as
+    // the completion boundary.
+    const expectedDuration = 750 + (roll.notes.length - 1) * roll.tempo;
+    await delay(Math.max(0, start + expectedDuration - Date.now()));
+    await until(roll.name + ' plays to the end', async () => {
+      const after = (await plucks()).filter(e => e.time >= start);
+      return after.length >= expected.length;
+    }, 3500);
     await waitForStamp(index);
+    await until('the curtain call after ' + roll.name,
+      async () => !bravo(await frame('back')).equals(bravo(playing.back)) &&
+                  bravo(await frame('back')).equals(bravo(finale.back)), 3500);
+    const actual = (await plucks()).filter(e => e.time >= start);
+    assert.deepEqual(actual.map(e => e.pitch), expected.map(e => e.pitch), roll.name);
+    const lead = actual[0].time - start;
+    assert.ok(lead >= 720 && lead <= 1000, roll.name + ' lead-in was ' + lead + ' ms');
+    const errors = expected.slice(1).map((e, i) => {
+      const target = (e.column - expected[i].column) * roll.tempo;
+      return Math.abs(actual[i + 1].time - actual[i].time - target);
+    }).sort((a,b) => a-b);
+    const p95 = errors[Math.ceil(0.95 * errors.length) - 1];
+    const max = errors.at(-1);
+    timings.push({ name: roll.name, columns: roll.notes.length, notes: actual.length, leadMs: lead,
+      firstToLastMs: actual.at(-1).time - actual[0].time, p95IntervalErrorMs: p95, maxIntervalErrorMs: max });
+    const targetSpan = (expected.at(-1).column - expected[0].column) * roll.tempo;
+    assert.ok(Math.abs(timings.at(-1).firstToLastMs - targetSpan) < targetSpan * 0.12 &&
+      p95 < 100 && max < 200, roll.name + ' playback timing error: ' + JSON.stringify(timings.at(-1)));
   }
-  assert.deepEqual((await saved()).stamps, [true,true,true,false,false,false]);
-  checks.push('Ode to Joy and Brahms’s Lullaby complete on auto-play and earn independent stamps');
+  checks.push('All six extended rolls play every note at tempo, with a visible lead-in and a clean finish');
 
-  for (const [index, first, frameName] of [[3,69,'greensleeves'],[4,72,'frere-jacques'],[5,76,'jingle-bells']]) {
-    await repeat('ok', 1);
-    await repeat('up', 1);
-    if (index === 5) await capture('expanded-picker');
-    await repeat('ok', 1);
-    await played('up', first);
-    await repeat('up', 3);
-    const newRoll = await capture(frameName);
-    checked(ROLLS[index].name + ' opens its own roll and plays its opening note',
-      !title(newRoll.back).equals(title(opening.back)) && !newRoll.front.equals(playing.front));
-    await repeat('up', ROLLS[index].notes.length - 4);
-    await waitForStamp(index);
-  }
-  checked('Each new roll earns a separate stamp', (await saved()).stamps.every(Boolean));
+  // Cancelling while Ready must not produce a late first note.
+  await repeat('ok', 2);
+  const pending = (await pitches()).length;
+  await press('start');
+  await delay(120);
+  await press('start');
+  await delay(850);
+  checked('Cancelling the lead-in prevents the first pluck', (await pitches()).length === pending);
 
-  // Jingle Bells -> Your Strip -> Edit. Punch C4, C4, rest, E4, then four rests.
-  await repeat('ok', 1);
-  await repeat('up', 1);
-  await repeat('ok', 1);
-  await repeat('up', 1);
-  await repeat('ok', 1);
-  await played('ok', 60);
-  await repeat('up', 1);
-  await played('ok', 60);
-  await repeat('up', 2);
-  for (const pitch of [60,62,64]) {
-    // Let each editor preview and flash settle before listening for the next pitch.
-    await delay(300);
-    await played('ok', pitch);
-  }
-  const custom = [60,60,null,64,null,null,null,null];
-  await until('editor write to native storage', async () => (await saved())?.custom[3] === 64);
   const persisted = await saved();
-  assert.deepEqual(persisted.custom, custom);
-  const editor = await capture('editor');
-  checked('Editor renders and saves two repeated notes, a rest, and a different pitch', !rearArt(editor.back).equals(rearArt(picker.back)));
-  await played('start', 60);
-  await repeat('back', 1);
-  await delay(450);
-  const returnedEditor = await frame('back');
-  checked('Back from an audition returns to the editor', rearArt(editor.back).equals(rearArt(returnedEditor)));
-  await repeat('back', 3);
-  await verifyRun(false);
-  await press('back');
+  checked('All six rolls earn one independent stamp', persisted.stamps.every(Boolean));
+  await repeat('ok', 1);
+  const wrapStart = await frame('front');
+  await repeat('up', ROLLS.length);
+  checked('The front picker wraps directly across the six songs', (await frame('front')).equals(wrapStart));
+  await repeat('back', 2);
   await verifyRun(true);
-  checks.push('Back traverses the editor menus and exits cleanly from playback');
+  checks.push('Back closes the picker and exits cleanly');
 
   await run();
   assert.deepEqual(await saved(), persisted);
@@ -334,22 +344,8 @@ try {
   const reopened = await capture('collection');
   checked('Relaunch shows the collected stamps on the opening roll',
     title(opening.back).equals(title(reopened.back)) && opening.front.equals(reopened.front));
-  await repeat('ok', 1);
-  await repeat('down', 1);
-  await repeat('ok', 2);
-  await played('up', 60);
-  await played('up', 60);
-  await silent('up', 120);
-  await played('up', 64);
-  await repeat('up', 4);
-  await delay(220);
-  const personalFinale = await capture('personal-bow');
-  checked('The reloaded personal tune plays repeated pitches and a rest and earns its own bow',
-    bravo(personalFinale.back).equals(bravo(finale.back)) && !bravo(personalFinale.back).equals(bravo(reopened.back)));
-  assert.deepEqual(await saved(), persisted);
   await press('back');
   await verifyRun(true);
-  checks.push('Replaying the personal strip preserves all six stamps; second exit is clean');
 
   const settingsPath = '/api/apps/settings?app_id=' + encodeURIComponent(id);
   const settings = await (await response(settingsPath)).json();
@@ -366,9 +362,9 @@ try {
   checks.push('Muted launch exits cleanly');
 
   if (process.env.SPINDLE_CAPTURE === '1') {
-    const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'editor-front',
+    const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'ready-front',
       'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front', 'front-7': 'expanded-picker-front',
-      'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'editor-back', 'back-4': 'bow-back' };
+      'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'collection-back', 'back-4': 'bow-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [dest, src] of Object.entries(captures)) {
       await copyFile(join(out, src + '.png'), join(root, 'screenshots', dest + '.png'));

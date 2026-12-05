@@ -18,7 +18,6 @@ PAPERS = [
     ("#b1c48b", "#799264", "#e4e9b5"),
     ("#a8b7d4", "#687da0", "#d8e4f6"),
     ("#d5a5a2", "#98676b", "#f7d8cd"),
-    ("#a6c9bb", "#71998e", "#d0e8cb"),
 ]
 FONT = dict(zip(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-.' ",
@@ -33,7 +32,7 @@ FONT = dict(zip(
      "111100110001110 011100111101111 111001010010010 111101111101111 "
      "111101111001110 001001010100100 000000111000000 000000000000010 "
      "010010000000000 000000000000000").split(), strict=True))
-TITLES = ["FÜR ELISE", "ODE TO JOY", "LULLABY", "GREENSLEEVES", "FRERE JACQUES", "JINGLE BELLS", "YOUR STRIP"]
+TITLES = ["FÜR ELISE", "ODE TO JOY", "LULLABY", "GREENSLEEVES", "FRERE JACQUES", "JINGLE BELLS"]
 MENU_TITLES = [t if i != 2 else "BRAHMS' LULLABY" for i, t in enumerate(TITLES)]
 STANDING = [
     "..........gg....", ".........gllg...", "........gllklr..", "..g....gggggg...",
@@ -121,6 +120,12 @@ def front_parts():
             diamond(im,21,3,COLORS["t"])
         png(im, f"bird-{pose}")
     png(Image.new("RGBA",(1,1),(0,0,0,0)), "clear")
+    ready = Image.new("RGBA", (25, 16))
+    rect(ready, 0, 3, 24, 10, COLORS["k"])
+    rect(ready, 1, 3, 22, 1, COLORS["c"])
+    rect(ready, 1, 12, 22, 1, COLORS["c"])
+    label(ready, "READY", 12, 6, 15, center=True, color=COLORS["m"])
+    png(ready, "ready")
 
 
 def front_picker():
@@ -162,8 +167,8 @@ def rail(im):
     rect(im,9,57,130,1,gray(3))
     for i in range(20):
         accented = i % 4 == 0
-        rect(im,37+i*3,65-int(accented),2,3+int(accented),gray(3))
-    rect(im,101,62,1,10,gray(3))
+        rect(im,45+i*3,65-int(accented),2,3+int(accented),gray(3))
+    rect(im,105,62,1,10,gray(3))
 
 
 def menu_row(im, title, y, active, width=114):
@@ -195,18 +200,6 @@ def lids():
         rect(im,10,61,128,1,gray(3))
         label(im,"TURN CHOOSE  /  OK OPEN",74,67,11,center=True)
         png(im,f"picker-{i}")
-    for i in range(2):
-        im = plate(f"ROLL {len(TITLES):02}","YOUR STRIP")
-        label(im,"PERSONAL ROLL",74,21,13,1,True)
-        menu_row(im,"PLAY THE STRIP",34,i == 0)
-        menu_row(im,"EDIT THE EIGHT NOTES",48,i == 1)
-        rect(im,10,61,128,1,gray(3))
-        label(im,"TURN CHOOSE  /  OK OPEN",74,67,11,center=True)
-        png(im,f"personal-{i}")
-    im = plate(f"ROLL {len(TITLES):02}","WORKSHOP")
-    label(im,"PUNCH A STRIP",74,23,14,2,True)
-    label(im,"TURN MOVE  /  OK PITCH",74,59,10,center=True)
-    png(im,"editor")
     for pose in range(3):
         im = plate("CURTAIN CALL","STUDIO 149")
         for k in range(4):

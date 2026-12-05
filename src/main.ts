@@ -83,7 +83,9 @@ function main() {
         if (state.finaleAt + offset > now) deadlines.push(state.finaleAt + offset);
       }
     }
-    if (state.lastMove >= 0 && state.lastMove + 155 > now) deadlines.push(state.lastMove + 155);
+    // Auto already refreshes the glow at the next column. Do not send a
+    // nearly identical display RPC right before each scheduled note.
+    if (!state.auto && state.lastMove >= 0 && state.lastMove + 155 > now) deadlines.push(state.lastMove + 155);
     const next = Math.min(...deadlines);
     // A delayed render may finish after a strike's deadline but before its timer
     // runs. Keep that pending wake so a stationary roll always loses its glow.

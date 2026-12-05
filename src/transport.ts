@@ -1,18 +1,17 @@
-import { CUSTOM_STRIP, PITCHES, ROLLS, notesFor } from './music.ts';
+import { LEGACY_PITCHES, ROLLS } from './music.ts';
 import type { Note } from './music.ts';
 
 export type Input = 'cw' | 'ccw' | 'ok' | 'start' | 'back';
-type Mode = 'play' | 'picker' | 'personal' | 'edit';
+type Mode = 'play' | 'picker';
 type Direction = -1 | 1;
 export const FINALE_MS = 3000;
+export const AUTO_LEAD_MS = 750;
 
 export interface State {
   mode: Mode;
   strip: number;
   step: number;
   picker: number;
-  personalAction: 0 | 1;
-  cell: number;
   custom: Note[];
   stamps: boolean[];
   auto: boolean;
@@ -20,8 +19,6 @@ export interface State {
   finaleAt: number;
   lastMove: number;
   direction: -1 | 0 | 1;
-  audition: boolean;
-  emptyHint: boolean;
 }
 
 export interface Effects {
@@ -39,10 +36,9 @@ function effects(): Effects {
 
 export function createState(saved?: string | null): State {
   const s: State = {
-    mode: 'play', strip: 0, step: -1, picker: 0, personalAction: 0, cell: 0,
-    custom: [null, null, null, null, null, null, null, null], stamps: Array<boolean>(CUSTOM_STRIP).fill(false),
+    mode: 'play', strip: 0, step: -1, picker: 0,
+    custom: [null, null, null, null, null, null, null, null], stamps: Array<boolean>(ROLLS.length).fill(false),
     auto: false, due: 0, finaleAt: -1, lastMove: -1, direction: 0,
-    audition: false, emptyHint: false,
   };
   if (!saved || saved.length > 384) return s;
   try {
@@ -50,7 +46,7 @@ export function createState(saved?: string | null): State {
     if (!data || data.v !== 1) return s;
     // Recover either field independently if the other was damaged.
     if (Array.isArray(data.custom) && data.custom.length === s.custom.length &&
-        data.custom.every((n: unknown) => n === null || (typeof n === 'number' && PITCHES.indexOf(n) >= 0))) {
+        data.custom.every((n: unknown) => n === null || (typeof n === 'number' && LEGACY_PITCHES.indexOf(n) >= 0))) {
       s.custom = data.custom;
     }
     if (Array.isArray(data.stamps) && (data.stamps.length === 3 || data.stamps.length === s.stamps.length) &&
@@ -78,25 +74,14 @@ function resetRoll(s: State, strip: number): void {
   s.lastMove = -1;
   s.direction = 0;
   s.finaleAt = -1;
-  s.emptyHint = false;
-  s.audition = false;
-}
-
-function playable(s: State): boolean {
-  return s.strip !== CUSTOM_STRIP || s.custom.some(n => n !== null);
 }
 
 function move(s: State, direction: Direction, count: number, now: number, e: Effects): void {
-  if (!playable(s)) {
-    s.emptyHint = true;
-    e.changed = true;
-    return;
-  }
   if (direction < 0 && s.step <= 0) return;
-  const notes = notesFor(s);
+  const notes = ROLLS[s.strip].notes;
   const last = notes.length - 1;
   const crossesEnd = direction > 0 && count >= (s.step === last ? notes.length : last - s.step);
-  if (crossesEnd && s.strip !== CUSTOM_STRIP && !s.stamps[s.strip]) {
+  if (crossesEnd && !s.stamps[s.strip]) {
     s.stamps[s.strip] = true;
     e.save = true;
   }
@@ -113,6 +98,13 @@ function move(s: State, direction: Direction, count: number, now: number, e: Eff
 }
 
 function startAuto(s: State, now: number, e: Effects): void {
+  if (s.step < 0 || s.step === ROLLS[s.strip].notes.length - 1) {
+    resetRoll(s, s.strip);
+    s.auto = true;
+    s.due = now + AUTO_LEAD_MS;
+    e.changed = true;
+    return;
+  }
   move(s, 1, 1, now, e);
   if (!e.moved || s.finaleAt >= 0) return;
   s.auto = true;
@@ -133,12 +125,6 @@ function turn(s: State, key: 'cw' | 'ccw', delta: number, now: number, e: Effect
     case 'picker':
       s.picker = wrap(s.picker + offset, ROLLS.length);
       break;
-    case 'personal':
-      s.personalAction = wrap(s.personalAction + offset, 2) as 0 | 1;
-      break;
-    case 'edit':
-      s.cell = wrap(s.cell + offset, s.custom.length);
-      break;
   }
   e.changed = true;
 }
@@ -150,10 +136,8 @@ function wrap(index: number, length: number): number {
 function enterMenu(s: State, mode: Mode, e: Effects): void {
   stop(s);
   s.mode = mode;
-  s.audition = false;
   s.finaleAt = -1;
   s.lastMove = -1;
-  s.emptyHint = false;
   e.changed = true;
   e.silence = true;
 }
@@ -165,65 +149,22 @@ export function handleInput(s: State, key: Input, now: number, delta = 1): Effec
     return e;
   }
   if (key === 'back') {
-    switch (s.mode) {
-      case 'play':
-        if (s.audition) enterMenu(s, 'edit', e);
-        else { stop(s); e.silence = true; e.exit = true; }
-        break;
-      case 'edit':
-        s.personalAction = 1;
-        enterMenu(s, 'personal', e);
-        break;
-      case 'personal':
-        enterMenu(s, 'picker', e);
-        break;
-      case 'picker':
-        enterMenu(s, 'play', e);
-        break;
-    }
-    return e;
-  }
-  if (s.mode === 'play') {
+    if (s.mode === 'picker') enterMenu(s, 'play', e);
+    else { stop(s); e.silence = true; e.exit = true; }
+  } else if (s.mode === 'picker') {
     if (key === 'ok') {
-      if (s.audition) enterMenu(s, 'edit', e);
-      else { s.picker = s.strip; enterMenu(s, 'picker', e); }
-    } else if (s.auto) {
-      stop(s);
-      e.silence = true;
-      e.changed = true;
-    } else {
-      startAuto(s, now, e);
-    }
-  } else if (s.mode === 'edit') {
-    if (key === 'ok') {
-      const next = (PITCHES.indexOf(s.custom[s.cell]) + 1) % PITCHES.length;
-      s.custom[s.cell] = PITCHES[next];
-      s.emptyHint = false;
-      s.lastMove = now;
-      e.note = s.custom[s.cell];
-      e.moved = true;
-      e.silence = e.note === null;
-      e.changed = true;
-      e.save = true;
-    } else if (playable(s)) {
-      resetRoll(s, CUSTOM_STRIP);
-      s.mode = 'play';
-      s.audition = true;
-      startAuto(s, now, e);
-    } else {
-      s.emptyHint = true;
-      e.changed = true;
+      resetRoll(s, s.picker);
+      enterMenu(s, 'play', e);
     }
   } else if (key === 'ok') {
-    if (s.mode === 'picker' && s.picker === CUSTOM_STRIP) {
-      s.personalAction = 0;
-      enterMenu(s, 'personal', e);
-    } else {
-      const editing = s.mode === 'personal' && s.personalAction === 1;
-      const strip = s.mode === 'personal' ? CUSTOM_STRIP : s.picker;
-      resetRoll(s, strip);
-      enterMenu(s, editing ? 'edit' : 'play', e);
-    }
+    s.picker = s.strip;
+    enterMenu(s, 'picker', e);
+  } else if (s.auto) {
+    stop(s);
+    e.silence = true;
+    e.changed = true;
+  } else {
+    startAuto(s, now, e);
   }
   return e;
 }
@@ -233,10 +174,16 @@ export function tick(s: State, now: number): Effects {
   if (s.auto && now >= s.due) {
     // A slow device gets one current pluck, never a pile of catch-up sounds.
     move(s, 1, 1, now, e);
-    if (s.auto) s.due = now + ROLLS[s.strip].tempo;
+    if (s.auto) {
+      const tempo = ROLLS[s.strip].tempo;
+      const late = now - s.due;
+      // Correct small scheduler delays without accumulating them each step.
+      // After a real stall, keep all columns and rebase instead of rushing.
+      s.due = late > tempo / 2 ? now + tempo
+        : Math.max(s.due + tempo, now + Math.ceil(tempo * 0.75));
+    }
   } else if (s.finaleAt >= 0 && now - s.finaleAt >= FINALE_MS) {
     s.finaleAt = -1;
-    if (s.audition) enterMenu(s, 'edit', e);
     e.changed = true;
   }
   return e;

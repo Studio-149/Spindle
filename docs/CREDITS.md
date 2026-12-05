@@ -11,6 +11,6 @@ Studio 149 transcribed the following short, instrumental excerpts as punched-pap
 | Frère Jacques | Traditional French round, independently arranged | [Historical tune entry and Rameau attribution](https://imslp.org/wiki/Fr%C3%A8re_Jacques_%28Rameau%2C_Jean-Philippe%29) |
 | Jingle Bells | James Pierpont, traditional chorus melody, independently arranged | [Historical Jingle Bells edition, Morgan Library & Museum](https://www.themorgan.org/music-manuscripts-and-printed-music/75748) |
 
-All sixteen sound files are studio-generated. Each note uses a fundamental and three slightly inharmonic partials, with a short attack and independent decays. To regenerate the signed 16-bit, 44.1 kHz mono PCM files, run `python3 scripts/make-sounds.py`. The build includes the generated sounds so playing and packaging need only Node.
+All eighteen sound files are studio-generated. Each note uses a fundamental and three slightly inharmonic partials, with a short attack and independent decays. To regenerate the signed 16-bit, 44.1 kHz mono PCM files, run `python3 scripts/make-sounds.py`. The build includes the generated sounds so playing and packaging need only Node.
 
 Studio 149 created the roll, reading fork, engraved lid, clockwork bird and launcher icons. The app and its original assets are distributed under the [MIT license](../LICENSE). The bundled dependency attributions are in [THIRD-PARTY-NOTICES.txt](../src/resources/THIRD-PARTY-NOTICES.txt).

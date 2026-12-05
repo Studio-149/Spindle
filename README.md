@@ -2,9 +2,9 @@
 
 A hand-cranked music box for BUSY Bar. Turn the wheel five clicks and you’ll hear the opening of *Für Elise*. Slow down between clicks to stretch the phrase. Turn back and the paper feeds through the brass rollers in reverse.
 
-Play one of six familiar melodies, or punch an eight-column tune and hand the Bar to someone else. Finish a strip and a clockwork bird bows. Each built-in strip leaves its own stamp on the lid.
+Play six familiar melodies, from Beethoven to traditional rounds. Finish a strip and a clockwork bird bows. Each strip leaves its own stamp on the lid.
 
-![Both native displays after five turns of Für Elise. The strip is at 05/45.](docs/playing.png)
+![Both native displays after five turns of Für Elise in the original playtest.](docs/playing.png)
 
 [Watch nine seconds of native playback with sound](https://raw.githubusercontent.com/Studio-149/Spindle/main/docs/performance.mp4). The wheel plays nine columns forward, rewinds three and plays them again. Both displays and the plucks were captured from the official emulator in the original playtest.
 
@@ -12,28 +12,27 @@ Play one of six familiar melodies, or punch an eight-column tune and hand the Ba
 
 1. On the Bar, open **Apps → Spindle**. If the screen offers **Start** and **Setup**, turn the wheel to highlight **Start**, then press the wheel. Setup only changes settings.
 2. Once the paper roll appears, press the wheel to open **Roll Library**. Turn to highlight a song, and press the wheel to load it. The front display shows the title while you browse.
-3. Turn the wheel to play by hand, or use the physical **Start/Pause** button for autoplay.
+3. Turn the wheel to play by hand, or press the physical **Start/Pause** button. At the start of an automatic performance the front says **READY** for three-quarters of a second before the first note.
 
-| Control | Listening | Punching your strip |
-| --- | --- | --- |
-| Turn the wheel | Move one column per click in either direction. A punched hole plucks a tine. A blank leaves it ringing. | Choose one of eight columns. |
-| Press the wheel (OK) | Open the strip picker. Turn to choose a strip and press to select. | Cycle through rest, C, D, E, G and A. Each edit is saved on the Bar. |
-| Start/Pause | Play automatically from here, or pause. Turn the wheel any time to take over. | Preview from the start. Back returns you to the editor. |
-| Back | Return through a menu, or leave the instrument from the playing screen. | Return to the personal strip menu. |
+| Control | What it does |
+| --- | --- |
+| Turn the wheel | Move one column per click in either direction. A punched hole plucks a tine. A blank lets it ring. |
+| Press the wheel (OK) | Open Roll Library, or load the highlighted roll. |
+| Start/Pause | Start, resume or pause autoplay. Turn the wheel any time to take over. |
+| Back | Return from Roll Library without switching, or leave Spindle from the playing screen. |
 
-To compose, open the picker, select **Your Strip**, then choose **Edit**. For a first tune, punch C, E and G into alternating columns and leave the gaps blank. After the last column, turn forward once to play again. The app’s **Music box sound** setting lets you crank silently.
+After the last column, turn forward once to replay, or press Start for a fresh lead-in. The **Music box sound** setting lets you crank silently. Existing stamps and sound settings survive the update. The earlier **Your Strip** editor is not in this version’s library; previously saved tune data remains intact.
 
 ## The rolls
 
-| Paper strip | Columns | Listen for |
+| Paper strip | Approx. automatic performance | Listen for |
 | --- | ---: | --- |
-| *Für Elise* · Beethoven | 45 | The alternating E and D♯, especially when you reverse the wheel. |
-| *Ode to Joy* · Beethoven | 29 | A repeated note struck by two different turns. |
-| *Brahms’s Lullaby* · Brahms | 23 | The long gaps between opening phrases. |
-| *Greensleeves* · traditional | 32 | The lilting minor-key opening. |
-| *Frère Jacques* · traditional | 61 | The answering phrases and lower bell notes. |
-| *Jingle Bells* · James Pierpont | 55 | The three repeated notes at the start of the chorus. |
-| *Your Strip* | 8 | Your own pattern of five pitches and rests. |
+| *Für Elise* · Beethoven | 17 sec | The familiar E and D♯ figure, a brighter answer, then the return. |
+| *Ode to Joy* · Beethoven | 25 sec | The full theme, its middle phrase and a return to the tune. |
+| *Brahms’s Lullaby* · Brahms | 22 sec | The lullaby’s longer closing strain and held notes. |
+| *Greensleeves* · traditional | 15 sec | The minor opening and the high refrain. |
+| *Frère Jacques* · traditional | 20 sec | A second pass an octave down, like answering bells. |
+| *Jingle Bells* · James Pierpont | 17 sec | Both turns of the chorus, with a final resolution. |
 
 Studio 149 arranged the excerpts, drew the mechanism and synthesized the individual metal tines. The app plays offline. [Music and asset credits](docs/CREDITS.md)
 
