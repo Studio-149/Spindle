@@ -2,9 +2,9 @@
 
 Spindle turns the BUSY Bar into a hand-cranked music box. Scroll to play any of six familiar melodies, reverse to retrace a phrase, or let it play automatically. The front says READY before the first automatic note. Each roll has its own scenery, from the lullaby’s moon to the snowy fir for Jingle Bells. Finish a strip for a clockwork bird bow and a stamp. It works offline and has an optional mute setting.
 
-[Exact source](https://github.com/Studio-149/Spindle/commit/3201ea35f8cb947e6050bf31c985c0ec99e0a851) · [Playtest](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/PLAYTEST.md) · [Original emulator demo with sound](https://raw.githubusercontent.com/Studio-149/Spindle/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/performance.mp4) · [Native timing report](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/native-validation.json) · [Music credits](https://github.com/Studio-149/Spindle/blob/3201ea35f8cb947e6050bf31c985c0ec99e0a851/docs/CREDITS.md)
+[Exact source](https://github.com/Studio-149/Spindle/commit/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b) · [Playtest](https://github.com/Studio-149/Spindle/blob/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b/docs/PLAYTEST.md) · [Original emulator demo with sound](https://raw.githubusercontent.com/Studio-149/Spindle/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b/docs/performance.mp4) · [Native timing report](https://github.com/Studio-149/Spindle/blob/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b/docs/native-validation.json) · [Music credits](https://github.com/Studio-149/Spindle/blob/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b/docs/CREDITS.md)
 
-For a write-access review, [the pinned source commit](https://github.com/Studio-149/Spindle/commit/3201ea35f8cb947e6050bf31c985c0ec99e0a851) was pushed to Studio-149/Spindle main as btutal.
+For a write-access review, [the pinned source commit](https://github.com/Studio-149/Spindle/commit/857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b) was pushed to Studio-149/Spindle main as btutal.
 
 # Author checklist
 

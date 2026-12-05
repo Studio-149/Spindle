@@ -1,0 +1,19 @@
+{
+  "firmware": "1.5.1",
+  "six_matching_picker_cards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tested_theme": "Jingle Bells",
+  "ready_visible_ms": 842,
+  "finished_ms": 26449,
+  "unskinned_baseline_ms": 27044,
+  "instrument_plays_to_bow": true,
+  "measurement": "Paired BUSY Bar display polling through the curtain call, not acoustic timing.",
+  "source": "857c7c8e19a3c8bd96ecf75a34bbe4b6e2d93d2b",
+  "package_sha256": "e04b90bd92bbad4dd6f2f782ab334b35b98e4c004c090dc3732176531e62fcd2"
+}
