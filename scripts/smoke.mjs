@@ -13,6 +13,7 @@ await verifyEmulator();
 const tool = path => import(pathToFileURL(join(emulator, 'packages/server', path)));
 const { startServer } = await tool('server.mjs');
 const { SCREENS, encodeScreenPng } = await tool('capture/png.mjs');
+const { decodePng } = await tool('capture/icon.mjs');
 const { checkCatalogPng } = await tool('capture/catalog-png.mjs');
 const { barLog } = await tool('cli/system.mjs');
 const { runOutcome } = await tool('cli/app-log.mjs');
@@ -99,6 +100,38 @@ async function until(description, condition, timeout = 3000) {
   } while (Date.now() < end);
   throw Error('Timed out waiting for ' + description);
 }
+// Match every pixel of a front scene to its native asset. A change-only
+// comparison would also pass if a different song or the old spool was shown.
+async function expectFront(name, captureAs) {
+  const { width, height, rgba } = decodePng(await readFile(join(root, 'src', 'assets', name + '.png')));
+  assert.equal(width, 72);
+  assert.equal(height, 16);
+  const expected = Buffer.alloc(width * height * 3);
+  for (let i = 0; i < width * height; i++) {
+    expected[3*i] = rgba[4*i+2];
+    expected[3*i+1] = rgba[4*i+1];
+    expected[3*i+2] = rgba[4*i];
+  }
+  await until('front ' + name, async () => (await frame('front')).equals(expected));
+  if (captureAs) {
+    const png = encodeScreenPng('front', await frame('front'));
+    assert.equal(checkCatalogPng(png, 'front').verdict, 'pass');
+    await writeFile(join(out, captureAs + '-front.png'), png);
+  }
+}
+
+function editorGlyph(frame, cell, selected) {
+  // The selected key has dark lettering on turquoise. Other keys use light ink.
+  let mask = '';
+  for (let y = 2; y < 7; y++) {
+    for (let x = 3 + cell * 9; x < 6 + cell * 9; x++) {
+      const red = frame[3 * (y * 72 + x) + 2];
+      mask += (selected ? red < 64 : red >= 128) ? '1' : '0';
+    }
+  }
+  return mask;
+}
+
 async function logs() {
   const log = await barLog(server.port);
   assert.ok(log.lines, log.failed);
@@ -203,6 +236,7 @@ try {
   await cli('app', 'install', archive, '--addr', new URL(server.url).host);
   await run();
   await until('the opening roll and six empty stamp slots', async () => stampLevels(await frame('back')) === emptyStamps);
+  await expectFront('ready-0');
   const opening = await capture('opening');
   checked('Both displays render on launch', ['front', 'back'].every(s => new Set(opening[s]).size >= 4));
   await silent('down', 150);
@@ -216,6 +250,21 @@ try {
   await delay(60);
   const playing = await capture('playing');
   checked('The front paper and rear position advance', !playing.front.equals(opening.front) && !rearArt(playing.back).equals(rearArt(opening.back)));
+  // Leave a built-in roll through the nested personal editor, without loading
+  // its paper. Cancel must recover the same title and the fifth detent.
+  await repeat('ok', 1);
+  await repeat('down', 1);
+  await repeat('ok', 1);
+  await repeat('up', 1);
+  await expectFront('action-1');
+  await repeat('ok', 1);
+  await repeat('back', 3);
+  await until('the original roll and fifth detent after cancelling Edit', async () => {
+    const back = await frame('back');
+    return title(back).equals(title(playing.back)) &&
+      rearRegion(back, 8, 60, 26, 14).equals(rearRegion(playing.back, 8, 60, 26, 14));
+  });
+  checks.push('Cancelling the personal editor restores the original song and paper position');
   await played('down', 75);
   await played('up', 76);
   for (const pitch of [71,74,72,69]) await played('up', pitch);
@@ -233,13 +282,37 @@ try {
   await repeat('ok', 1);
   const picker = await capture('picker');
   checked('The strip picker has its own rear panel', !rearArt(picker.back).equals(rearArt(playing.back)));
-  checked('Opening Roll Library replaces the paper with a title card on the front', !picker.front.equals(playing.front));
+  for (let index = 0; index < CUSTOM_STRIP; index++) {
+    await expectFront('roll-card-' + index, 'picker-' + index);
+    await repeat('ok', 1);
+    await expectFront('ready-' + index);
+    await repeat('ok', 1);
+    await repeat('up', 1);
+  }
+  await expectFront('roll-card-' + CUSTOM_STRIP, 'picker-' + CUSTOM_STRIP);
   await repeat('up', 1);
-  const nextCard = await frame('front');
+  await expectFront('roll-card-0');
   await repeat('down', 1);
-  checked('Turning in Roll Library changes the front title card and reverses cleanly',
-    !nextCard.equals(picker.front) && (await frame('front')).equals(picker.front));
+  await expectFront('roll-card-' + CUSTOM_STRIP);
   await repeat('ok', 1);
+  await expectFront('action-0', 'personal-play');
+  await repeat('up', 1);
+  await expectFront('action-1', 'personal-edit');
+  await repeat('down', 1);
+  await expectFront('action-0');
+  await repeat('ok', 1);
+  await expectFront('blank-roll');
+  await repeat('ok', 1);
+  await repeat('back', 1);
+  await expectFront('action-1');
+  await repeat('back', 1);
+  await expectFront('roll-card-' + CUSTOM_STRIP);
+  await repeat('up', 1);
+  await expectFront('roll-card-0');
+  await repeat('ok', 1);
+  await expectFront('ready-0');
+  checks.push('All seven front-facing titles match their roll, all six built-ins load the named roll, and the picker wraps both ways');
+  checks.push('Both personal actions, blank-paper editing and Back navigation display their expected front cards');
   await repeat('up', 45);
   await waitForStamp(0);
   // The clockwork bird leans forward between 700 and 1400 ms.
@@ -315,8 +388,14 @@ try {
   await until('editor write to native storage', async () => (await saved())?.custom[3] === 64);
   const persisted = await saved();
   assert.deepEqual(persisted.custom, custom);
+  await until('selected E in the fourth front edit cell', async () =>
+    editorGlyph(await frame('front'), 3, true) === '111100110100111');
   const editor = await capture('editor');
-  checked('Editor renders and saves two repeated notes, a rest, and a different pitch', !rearArt(editor.back).equals(rearArt(picker.back)));
+  checked('The front editor draws C, C, a rest and the selected E after those notes are saved',
+    editorGlyph(editor.front, 0, false) === '011100100100011' &&
+    editorGlyph(editor.front, 1, false) === '011100100100011' &&
+    editorGlyph(editor.front, 2, false) === '000000111000000' &&
+    !rearArt(editor.back).equals(rearArt(picker.back)));
   await played('start', 60);
   await repeat('back', 1);
   await delay(450);
@@ -337,6 +416,7 @@ try {
   await repeat('ok', 1);
   await repeat('down', 1);
   await repeat('ok', 2);
+  await expectFront('ready-' + CUSTOM_STRIP);
   await played('up', 60);
   await played('up', 60);
   await silent('up', 120);
@@ -368,6 +448,7 @@ try {
   if (process.env.SPINDLE_CAPTURE === '1') {
     const captures = { 'front-1': 'playing-front', 'front-2': 'bow-front', 'front-3': 'editor-front',
       'front-4': 'greensleeves-front', 'front-5': 'frere-jacques-front', 'front-6': 'jingle-bells-front', 'front-7': 'expanded-picker-front',
+      'front-8': 'opening-front', 'front-9': 'personal-edit-front',
       'back-5': 'expanded-picker-back', 'back-1': 'opening-back', 'back-2': 'picker-back', 'back-3': 'editor-back', 'back-4': 'bow-back' };
     await mkdir(join(root, 'screenshots'), { recursive: true });
     for (const [dest, src] of Object.entries(captures)) {

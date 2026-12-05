@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { createAudio } from '../src/audio.ts';
+import { createAudio, withSoundSetting } from '../src/audio.ts';
 
 // Keep each device acknowledgement pending so rapid hand movements and delayed
 // RPC replies can be interleaved deterministically, without real sound or sleeps.
@@ -149,4 +149,54 @@ test('a rejected play or stop releases the queue for later fresh notes', async (
   assert.deepEqual(log, [60, 62, 'stop', 64]);
   await reply();
   await silenced;
+});
+
+function settingsRig() {
+  const gates: ReturnType<typeof Promise.withResolvers<boolean>>[] = [];
+  const heard: number[] = [];
+  let time = 0;
+  const voice = { pluck: (pitch: number) => { heard.push(pitch); }, discardPending() {}, silence: async () => {} };
+  const audio = withSoundSetting(voice, () => {
+    const gate = Promise.withResolvers<boolean>();
+    gates.push(gate);
+    return gate.promise;
+  }, () => time);
+  return { audio, gates, heard, at: (value: number) => { time = value; } };
+}
+
+test('one failed mute read recovers on a later pluck without overlapping requests or playing stale notes', async () => {
+  const r = settingsRig();
+  r.audio.pluck(76);
+  r.gates[0].reject(new Error('timeout'));
+  await setImmediate();
+  r.at(100);
+  r.audio.pluck(75);
+  assert.equal(r.gates.length, 1);
+  r.at(260);
+  r.audio.pluck(76);
+  r.at(275);
+  r.audio.pluck(74);
+  assert.equal(r.gates.length, 2);
+  assert.deepEqual(r.heard, []);
+  r.gates[1].resolve(true);
+  await setImmediate();
+  assert.deepEqual(r.heard, [74]);
+  r.audio.pluck(72);
+  assert.deepEqual(r.heard, [74, 72]);
+  assert.equal(r.gates.length, 2);
+});
+
+test('a late settings reply cannot replay a rest, an expired note, a muted pluck, or a note after exit', async () => {
+  for (const event of ['rest', 'expire', 'mute', 'exit']) {
+    const r = settingsRig();
+    r.audio.pluck(76);
+    if (event === 'rest') r.audio.discardPending();
+    if (event === 'expire') r.at(121);
+    if (event === 'exit') await r.audio.silence();
+    r.gates[0].resolve(event !== 'mute');
+    await setImmediate();
+    if (event === 'mute') r.audio.pluck(75);
+    assert.deepEqual(r.heard, [], event);
+    assert.equal(r.gates.length, 1, event);
+  }
 });

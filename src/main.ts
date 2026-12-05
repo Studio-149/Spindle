@@ -1,6 +1,6 @@
 import { device } from '@shared/device';
 import manifest from './appmeta/manifest.json';
-import { createAudio } from './audio.ts';
+import { createAudio, withSoundSetting } from './audio.ts';
 import { renderDisplay } from './display.ts';
 import { createState, FINALE_MS, handleInput, serialize, tick, type Effects } from './transport.ts';
 
@@ -19,20 +19,14 @@ function main() {
     } catch { /* Keep the edit in memory and try again on the next input or exit. */ }
   }
 
-  const audio = createAudio(
+  const instrument = createAudio(
     pitch => device.AudioPlay({ application_name: manifest.id, path: 'sounds/tine-' + pitch + '.snd' }, { timeout: 550 }),
     () => device.AudioStop({ timeout: 550 }),
   );
-  let audible: boolean | undefined;
-  let firstPluck: { pitch: number; until: number } | undefined;
-  void device.AppsSettingsGet({ app_id: manifest.id }, { timeout: 700 }).then(
-    cfg => {
-      audible = cfg.values?.sound !== false;
-      if (!done && audible && firstPluck && Date.now() <= firstPluck.until) audio.pluck(firstPluck.pitch);
-      firstPluck = undefined;
-    },
-    () => { audible = false; firstPluck = undefined; },
-  );
+  const audio = withSoundSetting(instrument, async () => {
+    const settings = await device.AppsSettingsGet({ app_id: manifest.id }, { timeout: 700 });
+    return settings.values?.sound !== false;
+  });
 
   let done = false;
   let dirty = true;
@@ -107,17 +101,9 @@ function main() {
       void Promise.all([audio.silence(), drawing]).then(() => setTimeout(detach, 0));
       return;
     }
-    if (effect.silence) {
-      firstPluck = undefined;
-      void audio.silence();
-    }
-    if (effect.note !== null) {
-      if (audible) audio.pluck(effect.note);
-      else if (audible === undefined) firstPluck = { pitch: effect.note, until: Date.now() + 120 };
-    } else if (effect.moved) {
-      firstPluck = undefined;
-      audio.discardPending();
-    }
+    if (effect.silence) void audio.silence();
+    if (effect.note !== null) audio.pluck(effect.note);
+    else if (effect.moved) audio.discardPending();
     dirty = dirty || effect.changed;
     paint();
     schedule();
@@ -134,7 +120,6 @@ function main() {
       const effect = handleInput(state, direction > 0 ? 'cw' : 'ccw', now, event.delta);
       if (listening && (effect.moved || effect.changed) && (wasAuto || (previous !== 0 && previous !== direction))) {
         // A reversal must not play an old forward note after it.
-        firstPluck = undefined;
         audio.discardPending();
       }
       apply(effect);

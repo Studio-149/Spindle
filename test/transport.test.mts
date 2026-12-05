@@ -200,7 +200,8 @@ test('an empty personal roll offers a hint and never starts a silent performance
   assert.equal(handleInput(s, 'start', 31).moved, false);
   assert.equal(s.auto, false);
   assert.equal(s.step, -1);
-  edit(s);
+  handleInput(s, 'ok', 31);
+  assert.equal(s.mode, 'edit');
   assert.equal(handleInput(s, 'start', 32).changed, true);
   assert.equal(s.mode, 'edit');
   assert.equal(s.emptyHint, true);
@@ -247,4 +248,53 @@ test('all three new rolls play distinct opening phrases using only packaged tine
     assert.deepEqual(actual, expected);
     assert.equal(handleInput(s, 'ccw', 1500).note, expected[expected.length - 2]);
   }
+});
+
+test('backing out of the workshop restores the playing roll and detent, including after an audition', () => {
+  for (const audition of ['none', 'back', 'finish']) {
+    const s = createState();
+    pick(s, 1);
+    handleInput(s, 'cw', 21, 5);
+    handleInput(s, 'ccw', 22);
+    const expected = { strip: s.strip, step: s.step, direction: s.direction };
+    edit(s);
+    handleInput(s, 'ok', 30);
+    if (audition !== 'none') {
+      handleInput(s, 'start', 31);
+      if (audition === 'back') handleInput(s, 'back', 32);
+      else {
+        while (s.auto) tick(s, s.due);
+        tick(s, s.finaleAt + FINALE_MS);
+      }
+    }
+    assert.equal(s.mode, 'edit');
+    for (const mode of ['personal', 'picker', 'play']) {
+      handleInput(s, 'back', 9000);
+      assert.equal(s.mode, mode);
+    }
+    assert.deepEqual({ strip: s.strip, step: s.step, direction: s.direction }, expected);
+    assert.equal(s.auto, false);
+    assert.equal(handleInput(s, 'cw', 9001).note, ROLLS[expected.strip].notes[expected.step + 1]);
+    assert.equal(handleInput(s, 'back', 9002).exit, true);
+    const fresh = createState(serialize(s));
+    assert.deepEqual(fresh.custom, [60, null, null, null, null, null, null, null]);
+    assert.equal(fresh.beforeEdit, null);
+    assert.equal(fresh.step, -1);
+  }
+});
+
+test('choosing Play after editing explicitly loads the personal roll at its first column', () => {
+  const s = createState();
+  handleInput(s, 'cw', 1, 4);
+  edit(s);
+  handleInput(s, 'ok', 30);
+  handleInput(s, 'back', 31);
+  handleInput(s, 'cw', 32);
+  assert.equal(s.personalAction, 0);
+  handleInput(s, 'ok', 33);
+  assert.equal(s.mode, 'play');
+  assert.equal(s.strip, CUSTOM_STRIP);
+  assert.equal(s.step, -1);
+  assert.equal(handleInput(s, 'cw', 34).note, 60);
+  assert.equal(s.beforeEdit, null);
 });

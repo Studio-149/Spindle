@@ -66,3 +66,51 @@ export function createAudio(
     },
   };
 }
+
+/** Honor the native mute setting even when reading it is briefly unavailable. */
+export function withSoundSetting(
+  voice: ReturnType<typeof createAudio>,
+  readEnabled: () => Promise<boolean>,
+  now = () => Date.now(),
+) {
+  let enabled: boolean | undefined;
+  let reading = false;
+  let retryAt = 0;
+  let retryDelay = 250;
+  let pending: Pluck | undefined;
+
+  async function readSetting() {
+    if (reading || now() < retryAt) return;
+    reading = true;
+    try {
+      enabled = await readEnabled();
+      if (enabled && pending && now() <= pending.expires) voice.pluck(pending.pitch);
+    } catch {
+      // Retry only when someone plays a note. Leave an idle instrument asleep.
+      retryAt = now() + retryDelay;
+      retryDelay = Math.min(4000, retryDelay * 2);
+    } finally {
+      reading = false;
+      pending = undefined;
+    }
+  }
+  void readSetting();
+
+  return {
+    pluck(pitch: number) {
+      if (enabled === true) voice.pluck(pitch);
+      else if (enabled === undefined) {
+        pending = { pitch, expires: now() + FRESH_PLUCK_MS };
+        void readSetting();
+      }
+    },
+    discardPending() {
+      pending = undefined;
+      voice.discardPending();
+    },
+    silence() {
+      pending = undefined;
+      return voice.silence();
+    },
+  };
+}

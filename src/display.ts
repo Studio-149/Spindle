@@ -126,8 +126,27 @@ function editorCells(s: State): string {
   return xpm(rows, GRAYS);
 }
 
+// Eight note windows fit a single line. The selected window is filled, so it
+// remains distinguishable by shape as well as colour on the LED matrix.
+function frontEditCells(s: State): string {
+  const rows = sheet(72, 7);
+  for (let cell = 0; cell < s.custom.length; cell++) {
+    const x = cell * 9 + 1;
+    const selected = cell === s.cell;
+    const glyph = PITCH_GLYPHS[s.custom[cell] ?? 0];
+    for (let y = 0; y < 7; y++) {
+      if (selected) stroke(rows, x, y, y === 0 || y === 6 ? '.aaaaa.' : 'aaaaaaa');
+      if (y < 1 || y > 5) continue;
+      for (let col = 0; col < 3; col++) {
+        if (glyph[(y - 1) * 3 + col] === '1') stroke(rows, x + 2 + col, y, selected ? 'i' : 'w');
+      }
+    }
+  }
+  return xpm(rows, ['. c none', 'a c #85dfd1', 'i c #112c2d', 'w c #ead2a9']);
+}
+
 function performanceHint(s: State): string {
-  if (s.emptyHint) return 'Empty: OK > Your Strip > Edit';
+  if (s.strip === CUSTOM_STRIP && !s.custom.some(n => n !== null)) return 'Empty / OK to edit';
   if (s.audition) return 'Listening / Back to edit';
   if (s.auto) return 'Auto / Start to pause';
   return s.step < 0 ? 'Turn to crank / OK rolls' : 'Start auto / OK rolls';
@@ -147,10 +166,18 @@ export function renderDisplay(s: State, now: number): { front: Elements; back: E
   const age = s.finaleAt < 0 ? -1 : now - s.finaleAt;
   const finale = playing && age >= 0 && age < FINALE_MS;
   const pose = age < 250 ? 0 : age >= 700 && age < 1400 ? 2 : 1;
-  const browsing = s.mode === 'picker';
+  const rolling = playing && s.step >= 0;
+  let plate: string;
+  if (rolling) plate = 'spool-' + strip;
+  else if (s.mode === 'picker') plate = 'roll-card-' + strip;
+  else if (s.mode === 'personal') plate = 'action-' + s.personalAction;
+  else if (editing) plate = 'edit-strip';
+  else if (strip === CUSTOM_STRIP && !notes.some(n => n !== null)) plate = 'blank-roll';
+  else plate = 'ready-' + strip;
+  const overlay = rolling ? punches(notes, cursor, strip, struck) : editing ? frontEditCells(s) : CLEAR;
   const front: Elements = [
-    image('spool', (browsing ? 'roll-card-' : 'spool-') + strip, 'front', 0, 0, 0),
-    bitmap('punches', browsing ? CLEAR : punches(notes, cursor, strip, struck), 'front', 4, 2, 1),
+    image('spool', plate, 'front', 0, 0, 0),
+    bitmap('punches', overlay, 'front', editing ? 0 : 4, editing ? 1 : 2, 1),
     image('bird', finale ? 'bird-' + pose : 'clear', 'front', 47, 0, 2),
   ];
 

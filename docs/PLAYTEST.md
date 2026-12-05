@@ -2,7 +2,7 @@
 
 ## What to try on a physical Bar
 
-In **Apps → Spindle**, highlight the on-screen **Start** and press the wheel. If **Setup** is highlighted, Spindle is still in the Bar’s launcher and its controls won’t work yet. Once the paper roll appears, press the wheel to open the song list. For the opening roll test, leave Für Elise selected and set a comfortable listening volume. Turn **five individual clicks**. The notes should be E–D♯–E–D♯–E, each shaped by the time between your turns. Turn back once. The paper should rewind one column and play D♯. Check the very first note after silence as well as the notes that follow closely.
+In **Apps → Spindle**, highlight the on-screen **Start** and press the wheel. If **Setup** is highlighted, Spindle is still in the Bar’s launcher and its controls won’t work yet. At the opening title, use **OK ROLLS** to browse on the front or turn immediately to play. The paper starts moving on the first pluck. For the opening roll test, leave Für Elise selected and set a comfortable listening volume. Turn **five individual clicks**. The notes should be E–D♯–E–D♯–E, each shaped by the time between your turns. Turn back once. The paper should rewind one column and play D♯. Check the very first note after silence as well as the notes that follow closely.
 
 | Try | Observe |
 | --- | --- |
@@ -26,15 +26,17 @@ npm run build
 npm run emulator:smoke -- dist/dev.studio149.spindle.tgz
 ```
 
-The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The 21 focused tests cover the transport and single-voice audio queue. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
+The automated run uses firmware **1.5.1**, API **27.16.0**, and emulator **v0.1.0-beta.8**. It records the archive hash, native input and audio checks, raw display captures and exit results under `.busy-artifacts/`. To refresh the selected repository screenshots, set `SPINDLE_CAPTURE=1` for the smoke command. The focused tests cover the transport, single-voice audio queue, mute-setting recovery and front display. [Pinned emulator](https://github.com/busy-app/busybar-emulator/tree/dc97750700d5a8921d7b34a598b786bbd9381139)
 
 ## 1.0.0 catalog candidate with six rolls
 
-Pressing the wheel from playback now shows a titled roll card on the front and the full Roll Library on the rear. Check that turning changes the title before choosing it.
+Open the library and browse all seven choices. Each front card shows the title, position and wheel-press action. Confirm a built-in song and compare its loaded title to the selected card. Open **Your Strip** and switch between **OK PLAY** and **OK EDIT**. In the editor, turn to another column and press the wheel to change its pitch. On an empty strip, **OK EDIT** opens the editor directly.
+
+Crank a built-in melody three columns, open **Your Strip → Edit**, audition an edit, then back out through the menus. Verify the same melody returns at the original column. A saved edit survives cancellation. A physical desk-distance check of the new title and button lettering is still open.
 
 Spindle has six built-in rolls. The four-row library scrolls to the additional titles, and each roll has its own paper color. The new stamp row sits below the original three, and a save from the three-roll preview restores the existing three stamps in place without touching the personal tune. Check the first notes and reverse response on the physical Bar; stock emulator sound does not establish speaker feel.
 
-The six-roll catalog candidate uses the same transport, sound queue, and save key as the prior playtest build. The catalog screenshots were captured in the official emulator. No physical-sound claim is made.
+This candidate preserves the existing save format for notes and stamps. If the initial request for the sound setting times out, a later note can retry the read. The app waits for the setting before sounding a note. The catalog screenshots come from the official emulator.
 
 ## 0.1.1 crank response
 

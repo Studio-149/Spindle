@@ -22,6 +22,7 @@ export interface State {
   direction: -1 | 0 | 1;
   audition: boolean;
   emptyHint: boolean;
+  beforeEdit: { strip: number; step: number; direction: -1 | 0 | 1 } | null;
 }
 
 export interface Effects {
@@ -42,7 +43,7 @@ export function createState(saved?: string | null): State {
     mode: 'play', strip: 0, step: -1, picker: 0, personalAction: 0, cell: 0,
     custom: [null, null, null, null, null, null, null, null], stamps: Array<boolean>(CUSTOM_STRIP).fill(false),
     auto: false, due: 0, finaleAt: -1, lastMove: -1, direction: 0,
-    audition: false, emptyHint: false,
+    audition: false, emptyHint: false, beforeEdit: null,
   };
   if (!saved || saved.length > 384) return s;
   try {
@@ -158,6 +159,14 @@ function enterMenu(s: State, mode: Mode, e: Effects): void {
   e.silence = true;
 }
 
+function editPersonal(s: State, e: Effects): void {
+  // An audition temporarily uses the personal paper. Only selecting Play
+  // loads it into the player, so Back can restore the earlier roll and detent.
+  s.beforeEdit = { strip: s.strip, step: s.step, direction: s.direction };
+  resetRoll(s, CUSTOM_STRIP);
+  enterMenu(s, 'edit', e);
+}
+
 export function handleInput(s: State, key: Input, now: number, delta = 1): Effects {
   const e = effects();
   if (key === 'cw' || key === 'ccw') {
@@ -171,6 +180,12 @@ export function handleInput(s: State, key: Input, now: number, delta = 1): Effec
         else { stop(s); e.silence = true; e.exit = true; }
         break;
       case 'edit':
+        if (s.beforeEdit) {
+          s.strip = s.beforeEdit.strip;
+          s.step = playable(s) ? s.beforeEdit.step : -1;
+          s.direction = s.beforeEdit.direction;
+          s.beforeEdit = null;
+        }
         s.personalAction = 1;
         enterMenu(s, 'personal', e);
         break;
@@ -186,6 +201,7 @@ export function handleInput(s: State, key: Input, now: number, delta = 1): Effec
   if (s.mode === 'play') {
     if (key === 'ok') {
       if (s.audition) enterMenu(s, 'edit', e);
+      else if (!playable(s)) editPersonal(s, e);
       else { s.picker = s.strip; enterMenu(s, 'picker', e); }
     } else if (s.auto) {
       stop(s);
@@ -218,11 +234,11 @@ export function handleInput(s: State, key: Input, now: number, delta = 1): Effec
     if (s.mode === 'picker' && s.picker === CUSTOM_STRIP) {
       s.personalAction = 0;
       enterMenu(s, 'personal', e);
+    } else if (s.mode === 'personal' && s.personalAction === 1) {
+      editPersonal(s, e);
     } else {
-      const editing = s.mode === 'personal' && s.personalAction === 1;
-      const strip = s.mode === 'personal' ? CUSTOM_STRIP : s.picker;
-      resetRoll(s, strip);
-      enterMenu(s, editing ? 'edit' : 'play', e);
+      resetRoll(s, s.mode === 'personal' ? CUSTOM_STRIP : s.picker);
+      enterMenu(s, 'play', e);
     }
   }
   return e;

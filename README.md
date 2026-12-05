@@ -11,8 +11,8 @@ Play one of six familiar melodies, or punch an eight-column tune and hand the Ba
 ## Play
 
 1. On the Bar, open **Apps → Spindle**. If the screen offers **Start** and **Setup**, turn the wheel to highlight **Start**, then press the wheel. Setup only changes settings.
-2. Once the paper roll appears, press the wheel to open **Roll Library**. Turn to highlight a song, and press the wheel to load it. The front display shows the title while you browse.
-3. Turn the wheel to play by hand, or use the physical **Start/Pause** button for autoplay.
+2. The front shows **FÜR ELISE**. Turn the wheel to play immediately, or press it at **OK ROLLS** to choose another tune.
+3. In the library, the front shows the title and its position among seven choices. Turn to browse, then press **OK LOAD**. The selected title stays on screen until your first turn. The physical **Start/Pause** button starts automatic playback.
 
 | Control | Listening | Punching your strip |
 | --- | --- | --- |
@@ -21,7 +21,9 @@ Play one of six familiar melodies, or punch an eight-column tune and hand the Ba
 | Start/Pause | Play automatically from here, or pause. Turn the wheel any time to take over. | Preview from the start. Back returns you to the editor. |
 | Back | Return through a menu, or leave the instrument from the playing screen. | Return to the personal strip menu. |
 
-To compose, open the picker, select **Your Strip**, then choose **Edit**. For a first tune, punch C, E and G into alternating columns and leave the gaps blank. After the last column, turn forward once to play again. The app’s **Music box sound** setting lets you crank silently.
+To compose, select **Your Strip → OK OPEN**, turn to **OK EDIT**, and press the wheel. The front shows the selected column and pitch. If you load an empty strip, **OK EDIT** takes you directly to the editor. For a first tune, punch C, E and G into alternating columns and leave the gaps blank. Back through the menus to return to the tune and position where you left off. Choose **Play** to load your personal strip instead. After the last column, turn forward once to play again. The app’s **Music box sound** setting lets you crank silently.
+
+[See the front-screen controls and all seven song cards](docs/front-controls.png).
 
 ## The rolls
 

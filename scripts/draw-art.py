@@ -53,7 +53,7 @@ def gray(level):
 
 def label(im, title, x, y, level, scale=1, center=False, color=None):
     ink = gray(level) if color is None else color
-    bits = [FONT[ch.replace("Ü", "U")] for ch in title]
+    bits = [FONT[ch.replace("Ü", "U").replace("È", "E")] for ch in title]
     if center:
         x -= (sum(len(g) // 5 + 1 for g in bits) * scale - scale) // 2
     for ch, glyph in zip(title, bits):
@@ -64,6 +64,9 @@ def label(im, title, x, y, level, scale=1, center=False, color=None):
         if ch == "Ü":
             rect(im, x, y - 2 * scale, scale, scale, ink)
             rect(im, x + (w - 1) * scale, y - 2 * scale, scale, scale, ink)
+        if ch == "È":
+            rect(im, x, y - 2 * scale, scale, scale, ink)
+            rect(im, x + scale, y - scale, scale, scale, ink)
         x += (w + 1) * scale
 
 
@@ -123,16 +126,48 @@ def front_parts():
     png(Image.new("RGBA",(1,1),(0,0,0,0)), "clear")
 
 
+def front_card(title, ink):
+    im = Image.new("RGB", (72, 16), COLORS["k"])
+    label(im, title, 36, 2, 15, center=True, color=ink)
+    rect(im, 1, 8, 70, 1, COLORS["h"])
+    return im
+
+
+def keycap(im, title, x, width):
+    rect(im, x, 9, width, 7, "#254b49")
+    label(im, title, x + width // 2, 10, 15, center=True, color=COLORS["m"])
+
+
 def front_picker():
-    for index, title in enumerate(TITLES):
-        _, edge, light = PAPERS[index]
-        im = Image.new("RGB", (72, 16), COLORS["k"])
-        rect(im, 2, 1, 68, 1, edge)
-        rect(im, 2, 14, 68, 1, edge)
-        label(im, f"ROLL {index + 1:02}/{len(TITLES):02}", 36, 3, 10, center=True, color=edge)
-        # Keep the five-pixel label below the title and inside the 72 px panel.
-        label(im, title.replace("Ü", "U"), 36, 9, 15, center=True, color=light)
+    for index, title in enumerate(MENU_TITLES):
+        title = title.replace("FRERE", "FRÈRE")
+        paper, _, light = PAPERS[index]
+        im = front_card(title, light)
+        label(im, f"{index + 1}/{len(TITLES)}", 1, 10, 12, color=paper)
+        label(im, "TURN", 20, 10, 13, color=COLORS["t"])
+        keycap(im, "OK OPEN" if index == len(TITLES)-1 else "OK LOAD", 42, 29)
         png(im, f"roll-card-{index}")
+
+        im = front_card(title, light)
+        label(im, "TURN PLAY", 1, 10, 13, color=paper)
+        keycap(im, "OK ROLLS", 38, 33)
+        png(im, f"ready-{index}")
+
+    for action, name in enumerate(["PLAY", "EDIT"]):
+        im = front_card("YOUR STRIP", PAPERS[-1][2])
+        label(im, f"{action + 1}/2", 1, 10, 12, color=PAPERS[-1][0])
+        label(im, "TURN", 20, 10, 13, color=COLORS["t"])
+        keycap(im, "OK " + name, 42, 29)
+        png(im, f"action-{action}")
+
+    im = front_card("STRIP IS EMPTY", PAPERS[-1][2])
+    keycap(im, "OK EDIT", 19, 34)
+    png(im, "blank-roll")
+
+    im = front_card("", PAPERS[-1][2])
+    label(im, "TURN CELL", 1, 10, 13, color=PAPERS[-1][0])
+    keycap(im, "OK PITCH", 38, 33)
+    png(im, "edit-strip")
 
 
 def plate(left, right):
