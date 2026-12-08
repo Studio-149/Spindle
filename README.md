@@ -4,6 +4,8 @@ A hand-cranked music box for BUSY Bar. Turn the wheel five clicks and you’ll h
 
 Play six familiar melodies, from Beethoven to traditional rounds. Finish a strip and a clockwork bird bows. Each strip leaves its own stamp on the lid.
 
+**Version 1.0.0. Published in the BUSY Apps Catalog on 8 December 2026.** [Official publication receipt](https://github.com/busy-app/busy-apps-catalog/pull/353#issuecomment-7518231095).
+
 ![The six native front-display themes from picker through playback and bow.](docs/themes.png)
 
 [Watch nine seconds of native playback with sound](https://raw.githubusercontent.com/Studio-149/Spindle/main/docs/performance.mp4). The wheel plays nine columns forward, rewinds three and plays them again. Both displays and the plucks were captured from the official emulator in the original playtest.
